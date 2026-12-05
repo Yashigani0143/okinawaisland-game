@@ -264,6 +264,7 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
   </div>
   <div class="cta">
     <button class="btn pri" data-u="solo">ソロで始める（相手はAI 3名）</button>
+    <button class="btn" data-u="bgm" id="btn-bgm">♪ オープニング曲を流す</button>
     <button class="btn" data-u="cont" id="btn-cont" hidden>続きから</button>
   </div>
 
@@ -1739,8 +1740,19 @@ function onAct(a,el){
   else if(a==="evt")act(aEvent,sel);
   else if(a==="end")act(aEnd);
 }
+const bgm=new Audio("audio/opening.mp3");
+bgm.loop=true;
+bgm.preload="none";
+function bgmLabel(t){const b=document.getElementById("btn-bgm");if(b)b.textContent=t}
+function bgmToggle(){
+  if(bgm.paused){bgm.play().then(()=>bgmLabel("■ 曲を止める")).catch(()=>bgmLabel("♪ 曲が見つかりません（audio/opening.mp3）"))}
+  else{bgm.pause();bgmLabel("♪ オープニング曲を流す")}
+}
+function bgmStop(){bgm.pause();bgm.currentTime=0;bgmLabel("♪ オープニング曲を流す")}
 async function onUi(u){
   try{
+    if(u==="bgm"){bgmToggle();return}
+    if(u==="solo"||u==="cont"||u==="ostart")bgmStop();
     if(u==="solo")startSolo();
     else if(u==="cont")continueSolo();
     else if(u==="menu"){ui.menu=!ui.menu;ui.leaveArm=false;render()}
