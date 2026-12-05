@@ -12,7 +12,7 @@
    ・pri は、同時にたくさん鳴りそうなときに、大きい数の音を優先します。
    ・新しい音を足すには、同じ形で1行ふやすだけです（下の「2. ルール」にも1行足します）。 */
 window.OBI_SOUNDS={
-  bgm:      {file:"bgm.mp3",      vol:0.30},               // BGM（くり返し再生）
+  bgm:      {file:"opening.mp3",      vol:0.30},               // BGM（くり返し再生）
   dice:     {file:"dice.mp3",     vol:0.80},               // サイコロ・移動
   buy:      {file:"buy.mp3",      vol:0.80},               // 店を買う
   dev:      {file:"dev.mp3",      vol:0.80},               // 地域開発
