@@ -74,7 +74,6 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weig
 .hero .hh{font-size:11px;font-weight:700}
 .heroes.sm .hb{display:none}
 .tok{display:inline-grid;place-items:center;width:var(--s,24px);height:var(--s,24px);border-radius:50%;background:var(--c);color:var(--tok-ink);font-family:var(--f-display);font-weight:800;font-size:calc(var(--s,24px)*.52);line-height:1;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,var(--panel))}
-.tok img{width:100%;height:100%;object-fit:cover;border-radius:50%;image-rendering:pixelated;display:block}
 .flow{list-style:none;padding:0;display:grid;gap:8px}
 .flow li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .flow .n{font-family:var(--f-display);font-weight:800;font-size:22px;color:var(--accent);text-align:center}
@@ -247,6 +246,7 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
     <p class="lead">沖縄県41市町村を巡る周回すごろく。琉球の武将を率いて店を出し、開発し、イベントで島の景気を動かそう。旧暦の祈りの日には、将棋の駒になぞらえた7人の祖霊がお力を貸してくれます。</p>
     <div class="strip" id="strip" aria-hidden="true"></div>
     <p class="legend" id="legend"></p>
+    <div><button class="menu sndbtn" data-u="snd">♪ すべて</button></div>
   </header>
 
   <h2 class="h">武将を選ぶ</h2>
@@ -264,7 +264,6 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
   </div>
   <div class="cta">
     <button class="btn pri" data-u="solo">ソロで始める（相手はAI 3名）</button>
-    <button class="btn" data-u="bgm" id="btn-bgm">♪ オープニング曲を流す</button>
     <button class="btn" data-u="cont" id="btn-cont" hidden>続きから</button>
   </div>
 
@@ -335,7 +334,7 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 <section id="game" class="wrap" style="gap:14px" hidden>
   <div class="top">
     <p class="eyebrow">OKINAWA BUSINESS ISLAND</p>
-    <button class="menu" data-u="menu">メニュー</button>
+    <span style="display:flex;gap:6px"><button class="menu sndbtn" data-u="snd">♪ すべて</button><button class="menu" data-u="menu">メニュー</button></span>
   </div>
   <div class="card menu-panel" id="menu" hidden>
     <button class="btn" data-u="title" id="btn-title">タイトルへ戻る</button>
@@ -416,6 +415,7 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
   </div>
 </div>
 
+<script src="sounds.js"></script>
 <script>
 (function(){
 "use strict";
@@ -469,7 +469,7 @@ const T=[
 ["与那国町","与那国","y",520,1.0,"日本最西端。与那国馬と海底地形。"]
 ];
 const HEROES=[
- {k:"尚巴志",m:"巴",img:"images/shouhashi.png",role:"統一王",perk:"店舗購入 −10%",bio:"三山を統一し、琉球王国の礎を築いた王。"},
+ {k:"尚巴志",m:"巴",role:"統一王",perk:"店舗購入 −10%",bio:"三山を統一し、琉球王国の礎を築いた王。"},
  {k:"護佐丸",m:"護",role:"築城の名手",perk:"地域開発費 −25%",bio:"座喜味城と中城城を築いた名将。"},
  {k:"阿麻和利",m:"阿",role:"交易の領主",perk:"イベント収益 +30%",bio:"勝連城主。海の交易で栄えたと伝わる。"},
  {k:"鬼大城",m:"鬼",role:"猛将",perk:"通行料収入 +25%",bio:"勇猛で知られ、阿麻和利討伐で名を上げたと伝わる。"}
@@ -751,6 +751,136 @@ function ygReport(){
   return '<div class="card" style="margin-top:10px"><h3 class="h">ヤシガニ・レポート</h3><div class="facts"><div><small>襲撃</small><b>'+Y.atk+'回</b></div><div><small>国内比率</small><b>'+Math.round(d0*100)+'% → '+Math.round(a*100)+'%</b></div><div><small>日経平均</small><b>'+G.W.nk.v.toLocaleString("ja-JP")+'</b></div></div>'
     +'<p>'+end+'</p><p class="note">鎖のその後：ヤンバルクイナ指数 '+yq+'、マングース指数 '+mg+(yq>=mg?'。ヤンバルクイナが森を取りもどしました。':'。マングースの勢いが残っています。')+'</p></div>';
 }
+
+/* ---------- 音（効果音・BGM）---------- */
+// 設定は sounds.js で上書きできます。sounds.js が無いときは、下の初期設定を使います。
+const DEFAULT_SOUNDS={
+  bgm:{file:"bgm.mp3",vol:.3},dice:{file:"dice.mp3",vol:.8},buy:{file:"buy.mp3",vol:.8},dev:{file:"dev.mp3",vol:.8},
+  event:{file:"event.mp3",vol:.8,pri:2},trade:{file:"trade.mp3",vol:.7},coin:{file:"coin.mp3",vol:.7},toll:{file:"toll.mp3",vol:.8,pri:1},
+  bonus:{file:"bonus.mp3",vol:.8,pri:1},pray:{file:"pray.mp3",vol:.8,pri:2},good:{file:"good.mp3",vol:.8,pri:1},bad:{file:"bad.mp3",vol:.8,pri:1},
+  moon:{file:"moon.mp3",vol:.5},chain:{file:"chain.mp3",vol:.6},story:{file:"story.mp3",vol:.7,pri:3},omen:{file:"omen.mp3",vol:.8,pri:8},
+  yashigani:{file:"yashigani.mp3",vol:.9,pri:9},inbound:{file:"inbound.mp3",vol:.8,pri:7},finish:{file:"finish.mp3",vol:.9,pri:9}
+};
+const DEFAULT_RULES=[
+  ["【ヤシガニ襲撃】","yashigani"],["ヤシガニの予兆","omen"],["【ヤシガニ・ファイル】","story"],["守りで被害を半分","good"],["の店は、2ラウンド","bad"],
+  ["インバウンド逆転","inbound"],["鎖：","chain"],["日経平均を手入力","trade"],["日経平均：",""],["に出店","buy"],["を開発","dev"],["でイベント開催","event"],
+  ["口購入","trade"],["口売却","trade"],["株を","trade"],["構成を調整","trade"],["提携に成功","good"],["提携交渉は不成立","bad"],["予報が的中","good"],["予報は外れ","bad"],
+  ["為替：",""],["周回ボーナス","bonus"],["声援","bonus"],["通行料","toll"],["をお招き","pray"],["加護で、支出","coin"],["店舗収入","coin"],["配当：","coin"],
+  ["全ラウンド終了","finish"],["旧暦","moon"],[" → ","dice"]
+];
+const SOUNDS=Object.assign({},DEFAULT_SOUNDS,window.OBI_SOUNDS||{});
+const SOUND_RULES=(window.OBI_SOUND_RULES&&window.OBI_SOUND_RULES.length)?window.OBI_SOUND_RULES:DEFAULT_RULES;
+// ファイルが無いときの内蔵の簡易音：[周波数Hz, 長さ秒, 波形]
+const TONES={
+  dice:[[200,.05,"square"],[260,.05,"square"],[330,.06,"square"],[440,.08,"square"]],
+  buy:[[523,.08],[659,.08],[784,.16]],
+  dev:[[392,.07],[494,.07],[587,.07],[784,.18]],
+  event:[[523,.1,"triangle"],[659,.1,"triangle"],[784,.1,"triangle"],[1047,.28,"triangle"]],
+  trade:[[660,.06,"square"],[880,.09,"square"]],
+  coin:[[988,.05,"square"],[1319,.14,"square"]],
+  toll:[[220,.12,"sawtooth"],[165,.2,"sawtooth"]],
+  bonus:[[784,.08],[988,.08],[1175,.16]],
+  pray:[[440,.22],[523,.22],[659,.4]],
+  good:[[523,.09],[659,.09],[784,.09],[1047,.22]],
+  bad:[[330,.15,"sawtooth"],[247,.28,"sawtooth"]],
+  moon:[[1047,.18,"sine"],[784,.3,"sine"]],
+  chain:[[392,.1,"triangle"],[349,.1,"triangle"],[392,.14,"triangle"]],
+  story:[[294,.18,"triangle"],[349,.18,"triangle"],[440,.3,"triangle"]],
+  omen:[[220,.3,"triangle"],[233,.3,"triangle"],[196,.5,"triangle"]],
+  yashigani:[[110,.12,"sawtooth"],[82,.12,"sawtooth"],[900,.04,"square"],[820,.04,"square"],[55,.5,"sawtooth"]],
+  inbound:[[440,.12],[392,.12],[349,.12],[294,.34]],
+  finish:[[523,.14],[659,.14],[784,.14],[1047,.5]]
+};
+const SND={mode:0,ctx:null,bad:{},unl:false,bgm:null,bgmT:null,gid:null,seen:null,last:{},step:0};
+function sndInit(){let m=0;try{m=+(localStorage.getItem("obi_snd")||0)}catch(e){}SND.mode=(m>=0&&m<=2)?m:0;sndRefresh()}
+const sndLabel=()=>["♪ すべて","♪ 効果音のみ","♪ オフ"][SND.mode];
+function sndRefresh(){document.querySelectorAll(".sndbtn").forEach(b=>{b.textContent=sndLabel();b.setAttribute("aria-label","音の設定："+sndLabel())})}
+function sndCycle(){
+  SND.mode=(SND.mode+1)%3;try{localStorage.setItem("obi_snd",String(SND.mode))}catch(e){}sndRefresh();
+  if(SND.mode===0)bgmStart();else bgmStop();
+  if(SND.mode<2)snd("coin");
+}
+function sndUnlock(){
+  if(SND.unl)return;SND.unl=true;
+  try{SND.ctx=new (window.AudioContext||window.webkitAudioContext)();SND.ctx.resume()}catch(e){}
+  if(SND.mode===0)bgmStart();
+}
+function tone(name,vol){
+  const c=SND.ctx,def=TONES[name];if(!c||!def)return;
+  let t=c.currentTime+.01;const v=clampN((vol==null?.8:vol)*.25,0,.4);
+  def.forEach(n=>{
+    const o=c.createOscillator(),g=c.createGain();o.type=n[2]||"sine";o.frequency.value=n[0];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+n[1]+.03);t+=n[1]*.8;
+  });
+}
+function snd(name){
+  try{
+    if(window.__SNDTEST)window.__SNDTEST.push(name);
+    if(SND.mode>1||!SND.unl)return;
+    const d=SOUNDS[name];if(!d)return;
+    const now=Date.now();if(now-(SND.last[name]||0)<90)return;SND.last[name]=now;
+    if(d.file&&!SND.bad[name]){
+      let fell=false;
+      const fb=()=>{if(fell)return;fell=true;SND.bad[name]=true;tone(name,d.vol)};
+      const a=new Audio(d.file);a.volume=clampN(d.vol==null?.8:d.vol,0,1);a.onerror=fb;
+      const p=a.play();if(p&&p.catch)p.catch(e=>{if(!(e&&e.name==="NotAllowedError"))fb()});
+    }else tone(name,d.vol);
+  }catch(e){}
+}
+// BGM：bgm.mp3 があればそれを、なければ琉球音階の簡易BGMを流す
+const BGM_PHRASE=[523,392,349,330,392,330,262,0,330,392,494,392,349,330,262,0];
+function bgmSynth(){
+  if(SND.bgmT||!SND.ctx)return;
+  const vol=clampN((SOUNDS.bgm&&SOUNDS.bgm.vol!=null?SOUNDS.bgm.vol:.3),0,1);
+  SND.bgmT=setInterval(()=>{
+    const c=SND.ctx,f=BGM_PHRASE[SND.step%BGM_PHRASE.length];
+    if(f){
+      const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.01;o.type="triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12*vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.6);
+    }
+    if(SND.step%8===0){
+      const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.01;o.type="sine";o.frequency.value=131;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1*vol,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+3.8);
+      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+4);
+    }
+    SND.step++;
+  },520);
+}
+function bgmStart(){
+  if(!SND.unl||SND.mode!==0||SND.bgm||SND.bgmT)return;
+  const d=SOUNDS.bgm;
+  if(d&&d.file&&!SND.bad.bgm){
+    const a=new Audio(d.file);a.loop=true;a.volume=clampN(d.vol==null?.3:d.vol,0,1);
+    const fb=()=>{SND.bad.bgm=true;SND.bgm=null;if(SND.mode===0)bgmSynth()};
+    a.onerror=fb;SND.bgm=a;
+    const p=a.play();if(p&&p.catch)p.catch(e=>{if(!(e&&e.name==="NotAllowedError"))fb();else SND.bgm=null});
+  }else bgmSynth();
+}
+function bgmStop(){
+  if(SND.bgm){try{SND.bgm.pause()}catch(e){}SND.bgm=null}
+  if(SND.bgmT){clearInterval(SND.bgmT);SND.bgmT=null}
+}
+// ゲームのログ（島の経済ニュース）に新しい行が増えたら、ルールに沿って音を鳴らす
+function soundWatch(){
+  try{
+    if(!G||!G.log)return;
+    if(SND.gid!==G.gameId){SND.gid=G.gameId;SND.seen=G.log[0]||null;return}
+    let n=G.log.indexOf(SND.seen);if(n<0)n=Math.min(G.log.length,4);
+    if(n<=0)return;
+    SND.seen=G.log[0];
+    const names=[];
+    G.log.slice(0,n).reverse().forEach(line=>{
+      const body=line.replace(/^R\d+｜/,"");
+      for(const r of SOUND_RULES){if(body.includes(r[0])){if(r[1]&&names.indexOf(r[1])<0)names.push(r[1]);break}}
+    });
+    names.map((nm,i)=>({nm,i,p:(SOUNDS[nm]&&SOUNDS[nm].pri)||0})).sort((a,b)=>b.p-a.p||a.i-b.i).slice(0,3)
+      .sort((a,b)=>a.i-b.i).forEach((o,i)=>setTimeout(()=>snd(o.nm),i*230));
+  }catch(e){}
+}
+["pointerdown","touchend","keydown"].forEach(ev=>document.addEventListener(ev,sndUnlock,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)bgmStop();else if(SND.mode===0)bgmStart()});
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -1115,8 +1245,7 @@ function msg(t){
 }
 
 /* ---------- rendering ---------- */
-const face=h=>HEROES[h].img?'<img src="'+HEROES[h].img+'" alt="'+HEROES[h].k+'">':HEROES[h].m;
-const tok=(h,sz)=>'<span class="tok" style="--c:var(--p'+h+');--s:'+(sz||24)+'px">'+face(h)+'</span>';
+const tok=(h,sz)=>'<span class="tok" style="--c:var(--p'+h+');--s:'+(sz||24)+'px">'+HEROES[h].m+'</span>';
 function show(v){
   ui.screen=v;
   ["start","lobby","game"].forEach(k=>{$(k).hidden=k!==v});
@@ -1223,7 +1352,7 @@ function renderGame(){
 
   $("board").innerHTML=G.tiles.map((t,i)=>{
     const r=Math.floor(i/6),c=i%6,col=(r%2===0?c:5-c)+1;
-    const here=G.players.map(q=>q.pos===i?'<span class="tok" style="--c:var(--p'+q.hero+');--s:15px">'+face(q.hero)+'</span>':"").join("");
+    const here=G.players.map(q=>q.pos===i?'<span class="tok" style="--c:var(--p'+q.hero+');--s:15px">'+HEROES[q.hero].m+'</span>':"").join("");
     const rg=T[i][2]==="-"?"var(--accent)":"var(--rg-"+T[i][2]+")";
     const hasOwner=i>0&&t.o>=0;
     const oc=hasOwner?"var(--p"+G.players[t.o].hero+")":"transparent";
@@ -1401,6 +1530,7 @@ function onAnc(t,k,dir,to){
 }
 function render(){
   if(!G||ui.screen!=="game")return;
+  soundWatch();
   renderGame();renderMoon();renderFx();renderDock();renderHint();renderSheet();renderAnc();
 }
 
@@ -1740,24 +1870,14 @@ function onAct(a,el){
   else if(a==="evt")act(aEvent,sel);
   else if(a==="end")act(aEnd);
 }
-const bgm=new Audio("audio/opening.mp3");
-bgm.loop=true;
-bgm.preload="none";
-function bgmLabel(t){const b=document.getElementById("btn-bgm");if(b)b.textContent=t}
-function bgmToggle(){
-  if(bgm.paused){bgm.play().then(()=>bgmLabel("■ 曲を止める")).catch(()=>bgmLabel("♪ 曲が見つかりません（audio/opening.mp3）"))}
-  else{bgm.pause();bgmLabel("♪ オープニング曲を流す")}
-}
-function bgmStop(){bgm.pause();bgm.currentTime=0;bgmLabel("♪ オープニング曲を流す")}
 async function onUi(u){
   try{
-    if(u==="bgm"){bgmToggle();return}
-    if(u==="solo"||u==="cont"||u==="ostart")bgmStop();
     if(u==="solo")startSolo();
     else if(u==="cont")continueSolo();
     else if(u==="menu"){ui.menu=!ui.menu;ui.leaveArm=false;render()}
     else if(u==="sheetx"){ui.sheet=false;renderSheet()}
     else if(u==="asheetx"){ui.asheet=false;renderAnc()}
+    else if(u==="snd"){sndCycle()}
     else if(u==="nkset"){onNkSet()}
     else if(u==="usd"){ui.usd=!ui.usd;lsSet(USDK,ui.usd?"1":"0");render()}
     else if(u==="title"){if(ui.screen==="game"&&!G.over&&!ui.leaveArm){ui.leaveArm=true;render();return}toTitle()}
@@ -1811,6 +1931,7 @@ document.addEventListener("input",e=>{
 /* ---------- boot ---------- */
 async function cap(n){try{const c=window.claude;if(!c||!c.use)return null;return (await c.use(n))||null}catch(e){return null}}
 async function boot(){
+  sndInit();
   UID=lsGet(UIDK);if(!UID){UID="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);lsSet(UIDK,UID)}
   {const h=(location.hash||"").replace("#","").toUpperCase();if(/^[A-Z0-9]{4}$/.test(h))ui.jc=h}
   ui.nick=lsGet(NICK)||"";
