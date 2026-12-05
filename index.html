@@ -74,6 +74,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weig
 .hero .hh{font-size:11px;font-weight:700}
 .heroes.sm .hb{display:none}
 .tok{display:inline-grid;place-items:center;width:var(--s,24px);height:var(--s,24px);border-radius:50%;background:var(--c);color:var(--tok-ink);font-family:var(--f-display);font-weight:800;font-size:calc(var(--s,24px)*.52);line-height:1;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,var(--panel))}
+.tok img{width:100%;height:100%;object-fit:cover;border-radius:50%;image-rendering:pixelated;display:block}
 .flow{list-style:none;padding:0;display:grid;gap:8px}
 .flow li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .flow .n{font-family:var(--f-display);font-weight:800;font-size:22px;color:var(--accent);text-align:center}
@@ -467,7 +468,7 @@ const T=[
 ["与那国町","与那国","y",520,1.0,"日本最西端。与那国馬と海底地形。"]
 ];
 const HEROES=[
- {k:"尚巴志",m:"巴",role:"統一王",perk:"店舗購入 −10%",bio:"三山を統一し、琉球王国の礎を築いた王。"},
+ {k:"尚巴志",m:"巴",img:"images/shouhashi.png",role:"統一王",perk:"店舗購入 −10%",bio:"三山を統一し、琉球王国の礎を築いた王。"},
  {k:"護佐丸",m:"護",role:"築城の名手",perk:"地域開発費 −25%",bio:"座喜味城と中城城を築いた名将。"},
  {k:"阿麻和利",m:"阿",role:"交易の領主",perk:"イベント収益 +30%",bio:"勝連城主。海の交易で栄えたと伝わる。"},
  {k:"鬼大城",m:"鬼",role:"猛将",perk:"通行料収入 +25%",bio:"勇猛で知られ、阿麻和利討伐で名を上げたと伝わる。"}
@@ -1113,7 +1114,8 @@ function msg(t){
 }
 
 /* ---------- rendering ---------- */
-const tok=(h,sz)=>'<span class="tok" style="--c:var(--p'+h+');--s:'+(sz||24)+'px">'+HEROES[h].m+'</span>';
+const face=h=>HEROES[h].img?'<img src="'+HEROES[h].img+'" alt="'+HEROES[h].k+'">':HEROES[h].m;
+const tok=(h,sz)=>'<span class="tok" style="--c:var(--p'+h+');--s:'+(sz||24)+'px">'+face(h)+'</span>';
 function show(v){
   ui.screen=v;
   ["start","lobby","game"].forEach(k=>{$(k).hidden=k!==v});
@@ -1220,7 +1222,7 @@ function renderGame(){
 
   $("board").innerHTML=G.tiles.map((t,i)=>{
     const r=Math.floor(i/6),c=i%6,col=(r%2===0?c:5-c)+1;
-    const here=G.players.map(q=>q.pos===i?'<span class="tok" style="--c:var(--p'+q.hero+');--s:15px">'+HEROES[q.hero].m+'</span>':"").join("");
+    const here=G.players.map(q=>q.pos===i?'<span class="tok" style="--c:var(--p'+q.hero+');--s:15px">'+face(q.hero)+'</span>':"").join("");
     const rg=T[i][2]==="-"?"var(--accent)":"var(--rg-"+T[i][2]+")";
     const hasOwner=i>0&&t.o>=0;
     const oc=hasOwner?"var(--p"+G.players[t.o].hero+")":"transparent";
