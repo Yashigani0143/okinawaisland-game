@@ -445,7 +445,7 @@ const T=[
 ["うるま市","うるま","c",760,1.06,"勝連城跡・海中道路・闘牛。"],
 ["金武町","金武","n",520,0.98,"タコライス発祥の地。金武観音寺も。"],
 ["宜野座村","宜野座","n",480,0.96,"プロ野球キャンプと漢那ビーチ。"],
-["恩納村","恩納","n",1100,1.22,"リゾートホテル群・青の洞窟・万座毛。"],
+["恩納村","恩納","n",1100,1.22,"リゾートホテル群・青の洞窟・万座毛。山田には護佐丸ゆかりの城跡と畑すば。御嶽の方角の湧水は枯れたことがないと伝わり、蛍も舞う。"],
 ["名護市","名護","n",720,1.05,"ヒカンザクラとパイン。北部の中心都市。"],
 ["本部町","本部","n",950,1.18,"美ら海水族館と海洋博公園。"],
 ["今帰仁村","今帰仁","n",620,1.05,"今帰仁城跡と古宇利島。"],
@@ -469,10 +469,10 @@ const T=[
 ["与那国町","与那国","y",520,1.0,"日本最西端。与那国馬と海底地形。"]
 ];
 const HEROES=[
- {k:"尚巴志",m:"巴",img:"images/shouhashi.png",role:"統一王",perk:"店舗購入 −10%",bio:"三山を統一し、琉球王国の礎を築いた王。"},
- {k:"護佐丸",m:"護",role:"築城の名手",perk:"地域開発費 −25%",bio:"座喜味城と中城城を築いた名将。"},
- {k:"阿麻和利",m:"阿",role:"交易の領主",perk:"イベント収益 +30%",bio:"勝連城主。海の交易で栄えたと伝わる。"},
- {k:"鬼大城",m:"鬼",role:"猛将",perk:"通行料収入 +25%",bio:"勇猛で知られ、阿麻和利討伐で名を上げたと伝わる。"}
+ {k:"尚巴志",r:"しょうはし",m:"巴",img:"images/shouhashi.webp",role:"統一王",perk:"店舗購入 −10%",bio:"三山を統一し、琉球王国の礎を築いた王。"},
+ {k:"護佐丸",r:"ぐさまる",m:"護",img:"images/gosamaru.webp",role:"築城の名手",perk:"地域開発費 −25%",bio:"座喜味城と中城城を築いた名将。祖父一族は山田の地に祀られる。"},
+ {k:"阿麻和利",r:"あまわり",m:"阿",img:"images/amawari.webp",role:"交易の領主",perk:"イベント収益 +30%",bio:"勝連城主。海の交易で栄えたと伝わる。"},
+ {k:"鬼大城",r:"うにうふぐしく",m:"鬼",img:"images/unigusuku.webp",role:"猛将",perk:"通行料収入 +25%",bio:"勇猛で知られ、阿麻和利討伐で名を上げたと伝わる。"}
 ];
 const HOME=[5,15,17,16];
 const NEWS=[
@@ -512,11 +512,29 @@ const RP={
 const CON=[
  {id:"sk",n:"シークヮーサー",s:"f",d:.8},{id:"mz",n:"もずく",s:"f",d:.6},{id:"kt",n:"黒糖",s:"f",d:.9},{id:"ag",n:"アグー豚",s:"f",d:.9},
  {id:"yk",n:"ヤンバルクイナ",s:"t",d:.4},{id:"ha",n:"ハブ",s:"t",d:.7},{id:"ma",n:"マングース",s:"t",d:.7},{id:"jb",n:"ジンベエザメ",s:"t",d:.3},
- {id:"gt",n:"月桃",s:"a",d:.8},{id:"rg",n:"琉球ガラス",s:"a",d:.6},{id:"bn",n:"紅型",s:"a",d:.5},{id:"sl",n:"粟国の塩",s:"a",d:.8}
+ {id:"gt",n:"月桃",s:"a",d:.8},{id:"rg",n:"琉球ガラス",s:"a",d:.6},{id:"bn",n:"紅型",s:"a",d:.5},{id:"sl",n:"粟国の塩",s:"a",d:.8},
+ {id:"so",n:"沖縄そば",s:"f",d:.9}
 ];
 const CN=Object.fromEntries(CON.map(c=>[c.id,c]));
+/* ---------- 護佐丸の巡礼：山田の蛍 ---------- */
+const PIL=20,PIL_G=60;
+const HOT=["山田の城跡で畑すばの一杯。湧水の岸に、ほのかな光。蛍だ。","御嶽の方角の湧水は、枯れたことがないと伝わる。蛍はきれいな水辺にしか集まらない。","湧水で仕込むそば出汁。一杯のすばが、水と暮らしの知恵を思い出させる。","蛍が増えた。湧水と食の物語が、島の外へ広がりはじめる。","今夜も蛍が舞う。祖父一族が守った水は、いまも島を潤している。"];
+function fixW(){
+  const W=G&&G.W;if(!W)return;
+  CON.forEach(c=>{if(W.cn[c.id]==null){W.cn[c.id]=100;W.cr[c.id]=0}});
+}
+function hotaru(p){
+  const W=G.W,n=Math.min(5,(W.hf||0)+1);W.hf=n;p.cash+=PIL_G;
+  say("【護佐丸の巡礼】"+(HOT[n-1]||HOT[1])+"（巡礼 +"+PIL_G+" G／蛍の灯 "+n+"）");
+  if(n>=3&&!W.hb){
+    W.hb=1;W.tw=3;
+    CON.forEach(c=>{if(c.s==="f")W.cn[c.id]=+(W.cn[c.id]*(c.id==="so"?1.12:1.04)).toFixed(2)});
+    say("【伏線回収】湧水の出汁を使う沖縄そばから、長寿の効能が見つかり、エビデンスも確認された（物語）。沖縄そばが急伸、食品ファンドに追い風");
+  }
+}
+
 // [元, 先, 係数]：元の前ラウンドの値動きが、先に（係数×0.8）で伝わる
-const LINK=[["ha","ma",.6],["ma","yk",-.5],["yk","ha",.2],["sk","gt",.3],["bn","rg",.4],["mz","jb",.3]];
+const LINK=[["ha","ma",.6],["ma","yk",-.5],["yk","ha",.2],["sk","gt",.3],["bn","rg",.4],["mz","jb",.3],["ag","so",.4],["so","mz",.2]];
 const FUNDS=[{id:"f",n:"島のめぐみファンド",sub:"食品",s:"f"},{id:"t",n:"やんばる・海ファンド",sub:"トラベル",s:"t"},{id:"a",n:"くらしの島ファンド",sub:"アメニティ",s:"a"},{id:"nk",n:"日経ミニ",sub:"日経平均に連動",s:null}];
 const NKK="obi_nk";
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -533,7 +551,7 @@ const secF=(k,s)=>{const d=G.W.rp[k].d[s];return d*G.W.sec.D[s]+(1-d)*G.W.sec.F[
 const regF=k=>SECK.reduce((a,s)=>a+RP[k].w[s]*secF(k,s),0);
 function fundNav(id){
   const W=G.W;if(id==="nk")return 100*W.nk.v/W.nk.base;
-  const L=CON.filter(c=>c.s===id);return L.reduce((a,c)=>a+W.cn[c.id],0)/L.length;
+  const L=CON.filter(c=>c.s===id);return L.reduce((a,c)=>a+(W.cn[c.id]||100),0)/L.length;
 }
 const fundPx=id=>Math.max(1,Math.round(fundNav(id)));
 const fundVal=pi=>G.fsh?FUNDS.reduce((s,f)=>s+G.fsh[pi][f.id]*fundPx(f.id),0):0;
@@ -553,18 +571,20 @@ function secStep(){
 }
 function consStep(){
   const W=G.W,prev=W.cr,nr={};
+  fixW();
   CON.forEach(c=>{
     let r=(Math.random()-.5)*.05+c.d*W.sec.dD[c.s]+(1-c.d)*W.sec.dF[c.s]+.03*(1-W.cn[c.id]/100);
     LINK.forEach(l=>{if(l[1]===c.id)r+=l[2]*(prev[l[0]]||0)*.8});
+    if(c.s==="f"){const hf=W.hf||0,so=c.id==="so";r+=.0015*hf*(so?2:1)+((W.tw||0)>0?(so?.012:.005):0)}
     r=clampN(r,-.2,.2);nr[c.id]=r;W.cn[c.id]=+clampN(W.cn[c.id]*(1+r),20,400).toFixed(2);
   });
-  W.cr=nr;
+  W.cr=nr;if(W.tw>0)W.tw--;
   if(nr.ma<-.04)say("鎖：マングースが下落。防除が進み、ヤンバルクイナの回復が期待されます");
   else if(nr.ma>.04)say("鎖：マングースが上昇。ヤンバルクイナに逆風が吹くかもしれません");
   if(nr.ha>.05)say("鎖：ハブの人気が上昇。マングースへ波及しそうです");
 }
 function nkStep(){
-  const N=G.W.nk;let m=0;CON.forEach(c=>{m+=G.W.cr[c.id]});m/=CON.length;
+  const N=G.W.nk;let m=0;CON.forEach(c=>{m+=G.W.cr[c.id]||0});m/=CON.length;
   const dm=G.market-N.mk;N.mk=G.market;
   const ret=clampN(.6*m+.8*dm+(Math.random()-.5)*.016+.03*(1-N.v/N.base),-.08,.08);
   N.v=Math.round(clampN(N.v*(1+ret),N.base*.5,N.base*2));N.d=ret;
@@ -721,7 +741,7 @@ function renderSheetX(){
     return '<div class="srow" style="--rg:var(--accent)"><div class="l1"><div><b>'+f.n+'</b><br><small class="note">'+f.sub+'</small></div>'
       +'<div class="pr"><strong>'+mu(px)+'</strong><small class="'+(ch>=0?"pos":"neg")+'">'+(ch>=0?"▲":"▼")+Math.abs(ch*100).toFixed(1)+'%</small></div>'
       +'<div class="tbs"><button class="tb buy" data-ft="buy" data-fk="'+f.id+'" aria-label="'+f.n+'を買う">買</button><button class="tb" data-ft="sell" data-fk="'+f.id+'" aria-label="'+f.n+'を売る">売</button></div></div>'
-      +'<div class="l2">'+sparkSvg(h.concat([nav]))+'<div class="hd"><span>保有 <b>'+n+'口</b>（'+mu(n*px)+'）</span></div></div>'+cons+'</div>';
+      +'<div class="l2">'+sparkSvg(h.concat([nav]))+'<div class="hd"><span>保有 <b>'+n+'口</b>（'+mu(n*px)+'）</span></div></div>'+cons+(f.id==="f"?'<p class="note" style="margin:6px 0 0">山田の蛍 '+"●".repeat(W.hf||0)+"○".repeat(5-(W.hf||0))+'｜護佐丸が恩納村（山田）に止まると灯ります'+((W.tw||0)>0?'｜追い風 残り'+W.tw+'R':'')+'</p>':'')+'</div>';
   }).join("");
   const chain=LINK.map(l=>{const a=CN[l[0]],b=CN[l[1]];return '<li>'+a.n+' ⇒ '+b.n+'：'+(l[2]>0?'同じ向きに':'逆向きに')+(Math.abs(l[2])>=.5?'強く':'弱く')+'つながる</li>'}).join("");
   $("sh-fund").innerHTML='<div class="sec-h"><h2 class="h">投資信託</h2><span class="note">売買枠・手数料1%は株と共通</span></div>'
@@ -850,6 +870,7 @@ function landOn(p,pi){
     say(T[np][1]+"は"+G.players[t.o].name+"の店。通行料 "+yen(tl)+(sk?"（うち"+yen(sk)+"は筆頭株主"+G.players[th].name+"へ）":"")+(ds>0?"（"+ANC[4].n+"の加護で軽減）":""));
   }
   if(HOME[p.hero]===np){p.cash+=120;say(HEROES[p.hero].k+"ゆかりの地。声援で +120 G")}
+  if(p.hero===1&&np===PIL&&p.pl!==p.laps){p.pl=p.laps;hotaru(p)}
 }
 function aRoll(jp){
   if(G.flow.r)return "すでにサイコロを振りました";
@@ -1127,9 +1148,9 @@ function show(v){
 function heroCard(h,sel,dis){
   const H=HEROES[h];
   return '<button class="hero'+(sel?" on":"")+'" data-hero="'+h+'"'+(dis?" disabled":"")+' aria-pressed="'+(sel?"true":"false")+'" style="--c:var(--p'+h+')">'
-    +tok(h,44)+'<span class="hn"><b>'+H.k+'</b><small>'+H.role+'</small></span>'
+    +tok(h,44)+'<span class="hn"><b>'+H.k+'</b><small>'+(H.r?H.r+'｜':'')+H.role+'</small></span>'
     +'<span class="hp">'+H.perk+'</span><span class="hb">'+H.bio+'</span>'
-    +'<span class="hh">ゆかり：'+T[HOME[h]][0]+'</span></button>';
+    +'<span class="hh">ゆかり：'+T[HOME[h]][0]+(h===1?'・'+T[PIL][0]+'（山田）':'')+'</span></button>';
 }
 function renderStart(){
   $("strip").innerHTML=T.slice(1).map(t=>'<i style="background:var(--rg-'+t[2]+')"></i>').join("");
@@ -1675,7 +1696,7 @@ function startSolo(){
 function continueSolo(){
   try{
     const o=JSON.parse(lsGet(SAVE));if(!o||!o.G||o.G.ver!==6)return;
-    runId++;aiBusy=false;G=o.G;CTX={mode:"solo",me:0,code:null,host:false};
+    runId++;aiBusy=false;G=o.G;fixW();CTX={mode:"solo",me:0,code:null,host:false};
     ui.sel=null;ui.turnKey="";ui.menu=false;ui.leaveArm=false;ui.sheet=false;ui.asheet=false;
     show("game");pump();
   }catch(e){}
