@@ -1690,7 +1690,11 @@ function readFx(id,errId){
   if(!ok){el.value="150";return 150}
   lsSet(FXK,String(v));return +v.toFixed(2);
 }
+function ga(name,params){
+  try{if(window.gtag)gtag('event',name,params)}catch(e){}
+}
 function startSolo(){
+  ga('game_start',{mode:'solo'});
   runId++;aiBusy=false;
   const ps=[{name:HEROES[ui.hero].k+"（あなた）",hero:ui.hero}];
   [0,1,2,3].filter(h=>h!==ui.hero).forEach(h=>ps.push({name:HEROES[h].k+"（AI）",hero:h,ai:true}));
