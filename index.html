@@ -241,6 +241,17 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 .rb i{display:block;height:100%;background:var(--accent)}
 .secrow .tbs{display:flex;gap:6px}.secrow .tb{white-space:nowrap;padding-inline:10px;font-size:13px}
 .rev{font-size:11px;font-weight:700;color:#fff;background:var(--bad);border-radius:99px;padding:0 8px}
+.sponsor{display:grid;gap:7px;margin-top:8px;padding:11px;border:1px solid var(--accent);border-radius:10px;background:var(--panel2)}
+.sponsor>b{font-family:var(--f-display);font-size:16px}
+.sponsor a{font-size:12px;font-weight:700;color:var(--accent)}
+.sponsor .coupon{font-family:ui-monospace,monospace;font-size:22px;font-weight:800;letter-spacing:.12em;text-align:center;padding:9px;border:1px dashed var(--accent);border-radius:8px;background:var(--panel)}
+.qr-wrap{display:grid;justify-items:center;gap:7px;padding:12px;background:#fff;border-radius:10px;color:#10232b}
+.qr{width:176px;min-height:176px;display:grid;place-items:center}
+.sponsor .daily{font-weight:800;color:var(--good)}
+.sponsor .closed{font-weight:800;color:var(--bad)}
+.sponsor .tiny{font-size:11px;color:var(--muted)}
+
+
 </style>
 
 <div class="wrap">
@@ -427,6 +438,8 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 
 /* ---------- data ---------- */
 const REG={s:"南部",c:"中部",n:"北部",i:"離島",m:"宮古",y:"八重山"};
+/* REAL WORLD sponsor: 畑すば（軽量な店舗別設定） */
+const SPONSORS={hata:{id:"hata",name:"畑すば",tile:20,url:"https://okinawa-turi.jimdofree.com/",fund:"f",fundMin:1,stockRegion:"n",offer:"ミニすば一杯サービス",validMs:3600000,dailyLimit:1,reset:"Asia/Tokyo",api:""}};
 const REGK=Object.keys(REG);
 // [正式名, 短縮名, 地域, 基準価格, 観光需要, 紹介]
 const T=[
@@ -524,6 +537,90 @@ const CN=Object.fromEntries(CON.map(c=>[c.id,c]));
 /* ---------- 護佐丸の巡礼：山田の蛍 ---------- */
 const PIL=20,PIL_G=60;
 const HOT=["山田の城跡で畑すばの一杯。湧水の岸に、ほのかな光。蛍だ。","御嶽の方角の湧水は、枯れたことがないと伝わる。蛍はきれいな水辺にしか集まらない。","湧水で仕込むそば出汁。一杯のすばが、水と暮らしの知恵を思い出させる。","蛍が増えた。湧水と食の物語が、島の外へ広がりはじめる。","今夜も蛍が舞う。祖父一族が守った水は、いまも島を潤している。"];
+function fixSponsor(){
+  if(!G)return;
+  if(!G.sponsor)G.sponsor={};
+  if(!Array.isArray(G.sponsor.hata))G.sponsor.hata=G.players.map(()=>({seen:0,tap:0,code:"",expires:0}));
+  G.players.forEach((_,i)=>{if(!G.sponsor.hata[i])G.sponsor.hata[i]={seen:0,tap:0,code:"",expires:0}});
+}
+function sponsorEligible(pi){
+  const S=SPONSORS.hata;
+  return !!(G&&G.fsh&&G.fsh[pi]&&G.fsh[pi][S.fund]>=S.fundMin&&topHolder(S.stockRegion)===pi);
+}
+function sponsorCode(){return "HATA-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function sponsorDayKey(){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  return v.year+"-"+v.month+"-"+v.day;
+}
+const HATA_DAILY_KEY="obi_sponsor_hata_daily_v1";
+function readHataDaily(){
+  try{return JSON.parse(localStorage.getItem(HATA_DAILY_KEY)||"{}")}catch(e){return {}}
+}
+function writeHataDaily(v){
+  try{localStorage.setItem(HATA_DAILY_KEY,JSON.stringify(v));return true}catch(e){return false}
+}
+function hataDailyStatus(){
+  const d=readHataDaily(),day=sponsorDayKey(),v=d[day];
+  return {day,claimed:!!(v&&v.code),code:v&&v.code||"",expires:v&&v.expires||0,used:!!(v&&v.used),name:v&&v.player||""};
+}
+let HR=null,HB=false;
+function hataDailyAvailable(){
+  if(SPONSORS.hata.api&&HR&&HR.day===sponsorDayKey()&&!HR.open)return false;
+  return !hataDailyStatus().claimed;
+}
+function refreshHata(){
+  const S=SPONSORS.hata,day=sponsorDayKey();
+  if(!S.api||(HR&&HR.day===day))return;
+  HR={day,open:true};
+  fetch(S.api+"?a=status").then(r=>r.json()).then(j=>{HR={day,open:!!j.open};render()}).catch(()=>{});
+}
+async function claimRemote(){
+  const day=sponsorDayKey();
+  try{
+    const j=await (await fetch(SPONSORS.hata.api+"?a=issue")).json();
+    HR={day,open:false};
+    if(!j.ok)return {ok:false,reason:"本日の畑すば特典は終了しました"};
+    const d=readHataDaily();d[day]={code:j.code,expires:j.expires,used:false,player:"",issuedAt:Date.now()};writeHataDaily(d);
+    return {ok:true,code:j.code,expires:j.expires};
+  }catch(e){return {ok:false,reason:"サーバーに接続できません。時間をおいてお試しください"}}
+}
+function claimHataDaily(pi){
+  const d=readHataDaily(),day=sponsorDayKey();
+  if(d[day]&&d[day].code)return {ok:false,reason:"本日の畑すば特典は終了しました"};
+  const code=sponsorCode(),now=Date.now();
+  d[day]={code,expires:now+SPONSORS.hata.validMs,used:false,player:G.players[pi].name,issuedAt:now};
+  if(!writeHataDaily(d))return {ok:false,reason:"この端末に特典情報を保存できません"};
+  return {ok:true,code,expires:now+SPONSORS.hata.validMs};
+}
+/* 超軽量QR（バージョン1・誤り訂正L・最大17文字）。外部ライブラリ不要 */
+function qrSvg(t){
+  const S=21,d=[...t].slice(0,17).map(c=>c.charCodeAt(0)&255),b=[],P=(v,l)=>{for(let i=l-1;i>=0;i--)b.push(v>>i&1)};
+  P(4,4);P(d.length,8);d.forEach(x=>P(x,8));P(0,Math.min(4,152-b.length));while(b.length%8)b.push(0);
+  const w=[];for(let i=0;i<b.length;i+=8)w.push(parseInt(b.slice(i,i+8).join(""),2));
+  for(let i=0;w.length<19;i++)w.push(i%2?17:236);
+  const E=[],L=[];let x=1;for(let i=0;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=285}
+  const M=(a,c)=>a&&c?E[(L[a]+L[c])%255]:0;
+  let g=[1];for(let i=0;i<7;i++){const h=g.concat(0);g.forEach((c,j)=>h[j+1]^=M(c,E[i]));g=h}
+  let r=Array(7).fill(0);w.forEach(c=>{const f=c^r[0];r=r.slice(1).concat(0);for(let j=0;j<7;j++)r[j]^=M(g[j+1],f)});
+  const a=w.concat(r),m=[],fn=[];
+  for(let y=0;y<S;y++){m.push(Array(S).fill(0));fn.push(Array(S).fill(0))}
+  const F=(x0,y0)=>{for(let j=0;j<7;j++)for(let i=0;i<7;i++){const e=Math.max(Math.abs(i-3),Math.abs(j-3));m[y0+j][x0+i]=e!=2?1:0}};
+  F(0,0);F(14,0);F(0,14);
+  for(let i=8;i<13;i++){m[6][i]=m[i][6]=i%2?0:1}
+  for(let y=0;y<S;y++)for(let i=0;i<S;i++)fn[y][i]=(i<=8&&y<=8)||(i>=13&&y<=8)||(i<=8&&y>=13)||i==6||y==6?1:0;
+  let q=0;for(let rt=S-1;rt>=1;rt-=2){if(rt==6)rt=5;for(let v=0;v<S;v++)for(let j=0;j<2;j++){
+    const c=rt-j,y=((rt+1)&2)==0?S-1-v:v;
+    if(!fn[y][c]&&q<208){m[y][c]=(a[q>>3]>>(7-(q&7))&1)^((c+y)%2==0?1:0);q++}}}
+  let f=8;for(let i=0;i<10;i++)f=(f<<1)^((f>>>9)*0x537);f=((8<<10)|f)^0x5412;
+  const B=i=>f>>i&1,s=(c,y,v)=>{m[y][c]=v};
+  for(let i=0;i<=5;i++)s(8,i,B(i));s(8,7,B(6));s(8,8,B(7));s(7,8,B(8));for(let i=9;i<15;i++)s(14-i,8,B(i));
+  for(let i=0;i<8;i++)s(S-1-i,8,B(i));for(let i=8;i<15;i++)s(8,S-15+i,B(i));s(8,S-8,1);
+  let p="";for(let y=0;y<S;y++)for(let i=0;i<S;i++)if(m[y][i])p+="M"+(i+4)+" "+(y+4)+"h1v1h-1z";
+  return '<svg class="qrs" viewBox="0 0 29 29" width="176" height="176" shape-rendering="crispEdges" role="img" aria-label="特典コードのQR"><rect width="29" height="29" fill="#fff"/><path d="'+p+'" fill="#10232b"/></svg>';
+}
+function qrMarkup(code){return '<div class="qr-wrap">'+qrSvg(code)+'<small>店頭でQRまたはコードを提示してください'+(SPONSORS.hata.api?'':'（試作）')+'</small></div>'}
+
 function fixW(){
   const W=G&&G.W;if(!W)return;
   CON.forEach(c=>{if(W.cn[c.id]==null){W.cn[c.id]=100;W.cr[c.id]=0}});
@@ -805,6 +902,7 @@ function newGame(ps,base,nkv){
   const f=newFore(),xf=newFxf();
   return {ver:6,W:newWorld(nkv),fsh:ps.map(()=>({f:0,t:0,a:0,nk:0})),round:1,max:30,turn:0,market:1,buzz:{s:0,c:0,n:0,i:0,m:0,y:0},
     players:ps.map(p=>({name:p.name,hero:p.hero,ai:!!p.ai,uid:p.uid||null,cash:3000,pos:0,laps:0})),
+    sponsor:{hata:ps.map(()=>({seen:0,tap:0,code:"",expires:0}))},
     tiles:T.map(()=>({o:-1,l:0})),flow:{r:0,b:0,d:0,e:0,t:0,n:0,p:0,j:0,sp:0},an:ps.map(()=>[0,0,0,0,0,0,0]),dice:0,last:null,
     px,hist,pact,fore:f,fx:{base,rate:base,d:0,eff:0,q:[0,0,0],hist:[base]},fxf:xf,sh:ps.map(()=>({s:0,c:0,n:0,i:0,m:0,y:0})),
     log:["旧暦1日（新月）。大祈りの日です。祖霊をお招きできます。今日の当番は"+ANC[0].n+"（"+ANC[0].pc+"格）。","ゲーム開始。琉球の島々で商いを広げよう。","予報：次のラウンド終了時、"+REG[f.k]+"で"+f.text+"（的中率80%）","為替予報：次のラウンド終了時、"+xf.text+"（"+(xf.d>0?"円安":"円高")+"方向・的中率80%）"],over:false,rev:0,gameId:Date.now().toString(36)};
@@ -875,6 +973,12 @@ function landOn(p,pi){
     say(T[np][1]+"は"+G.players[t.o].name+"の店。通行料 "+yen(tl)+(sk?"（うち"+yen(sk)+"は筆頭株主"+G.players[th].name+"へ）":"")+(ds>0?"（"+ANC[4].n+"の加護で軽減）":""));
   }
   if(HOME[p.hero]===np){p.cash+=120;say(HEROES[p.hero].k+"ゆかりの地。声援で +120 G")}
+  const SP=SPONSORS.hata;
+  if(np===SP.tile&&!p.ai&&sponsorEligible(pi)){
+    fixSponsor();
+    const H=G.sponsor.hata[pi];
+    if(!H.seen){H.seen=G.round;say("【協賛イベント】畑すば：沖縄そばファンド保有＋北部株筆頭株主の条件達成。広告タップで来店特典コードを発行");}
+  }
   if(p.hero===1&&np===PIL&&p.pl!==p.laps){p.pl=p.laps;hotaru(p)}
 }
 function aRoll(jp){
@@ -1287,7 +1391,40 @@ function renderDetail(i){
         :'<div><small>出店価格</small><b>'+mu(buyCost(i,G.turn))+'</b></div><div><small>基準価格</small><b>'+mu(d[3])+'</b></div>')
     +(o&&o===cur()&&t.l<3?'<div><small>開発費（次のLv）</small><b>'+mu(devCost(i,G.turn))+'</b></div>':'')
     +'</div>'
-    +(t.x>0?'<p class="note neg">ヤシガニの襲撃で遮断中（残り'+t.x+'ラウンド）。収入と通行料がゼロです。</p>':'');
+    +(t.x>0?'<p class="note neg">ヤシガニの襲撃で遮断中（残り'+t.x+'ラウンド）。収入と通行料がゼロです。</p>':'')
+    +(i===SPONSORS.hata.tile?renderSponsor(piForViewer()):'');
+}
+function piForViewer(){return CTX.me>=0?CTX.me:G.turn}
+function renderSponsor(pi){
+  const S=SPONSORS.hata;
+  if(!G||!G.sponsor||!G.sponsor.hata||!G.sponsor.hata[pi])return '';
+  const H=G.sponsor.hata[pi],D=hataDailyStatus();
+  const eligible=sponsorEligible(pi);
+  if(!eligible||!H.seen)return '<div class="sponsor"><b>畑すば 地域スポンサー</b><p class="note">【広告】特典条件：沖縄そばファンド1口以上・北部エリアの筆頭株主の状態で、恩納村に止まると申し込めます。</p><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内を見る</a></div>';
+  refreshHata();
+  if(H.tap&&H.expires>Date.now()){
+    const mins=Math.max(0,Math.ceil((H.expires-Date.now())/60000));
+    return '<div class="sponsor"><b>畑すば 来店特典</b><p>'+S.offer+'</p><p class="note">有効期限まで約'+mins+'分</p><div class="coupon">'+esc(H.code)+'</div>'+qrMarkup(H.code)+'<p class="tiny">店頭でQRまたはコードを提示してください。'+(S.api?'店舗側でコードを照合します。1回限りの利用です。':'QRとコードは試作表示です。店舗側の読み取り・使用済み照合はサーバー接続後に有効になります。')+'</p><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内を開く</a></div>';
+  }
+  if(H.tap&&H.expires<=Date.now())return '<div class="sponsor"><b>クーポン期限切れ</b><p class="note">今回の特典コードは期限切れです。</p></div>';
+  if(!hataDailyAvailable())return '<div class="sponsor"><b>畑すば 本日分終了</b><p class="closed">本日の特典は先着1名に達しました。</p><p class="note">毎日午前0時（日本時間）に受付を再開します。</p></div>';
+  return '<div class="sponsor"><b>畑すば 協賛イベント</b><p>'+S.offer+'</p><p class="daily">本日残り：1名</p>'+(S.api?'<p class="tiny">※全プレイヤー共通で、1日1名の先着です（日本時間の午前0時に更新）。</p>':'<p class="tiny">※現在の1日1名制限は、このブラウザ内での試験管理です。全プレイヤー共通の先着制御にはサーバー接続が必要です。</p>')+'<p class="note">条件達成：沖縄そばファンド '+G.fsh[pi][S.fund]+'口／北部エリア筆頭株主</p><p class="note">広告を開いて特典を申し込むと、1時間有効の来店コードを発行します。</p><button class="btn pri" data-promo="hata">畑すばを見て特典を申し込む</button><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内</a></div>';
+}
+async function onSponsorTap(){
+  if(!G||!isMyTurn()||HB)return;
+  fixSponsor();
+  const pi=G.turn,H=G.sponsor.hata[pi],S=SPONSORS.hata;
+  if(!H.seen||!sponsorEligible(pi)){msg("協賛イベントの条件を満たしていません");return}
+  if(H.tap&&H.expires>Date.now()){window.open(S.url,"_blank","noopener");return}
+  if(H.tap&&H.expires<=Date.now()){msg("この特典コードは期限切れです");return}
+  HB=true;
+  const claim=S.api?await claimRemote():claimHataDaily(pi);
+  HB=false;
+  if(!claim.ok){msg(claim.reason);render();return}
+  H.tap=Date.now();H.expires=claim.expires;H.code=claim.code;
+  say("【畑すば広告】本日1名限定の特典を獲得。来店コード "+H.code+" を発行（1時間有効）");
+  if(!S.api)window.open(S.url,"_blank","noopener");
+  persist();render();
 }
 function renderLast(){
   const el=$("last"),L=G.last;
@@ -1812,6 +1949,8 @@ async function onUi(u){
 }
 
 document.addEventListener("click",e=>{
+  const promo=e.target.closest("[data-promo]");
+  if(promo){onSponsorTap();return}
   const an=e.target.closest("[data-an]");
   if(an){onAnc(an.dataset.an,+an.dataset.k,an.dataset.dir,an.dataset.to);return}
   const hb=e.target.closest("[data-hero]");
