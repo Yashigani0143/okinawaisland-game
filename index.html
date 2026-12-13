@@ -439,7 +439,7 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 /* ---------- data ---------- */
 const REG={s:"南部",c:"中部",n:"北部",i:"離島",m:"宮古",y:"八重山"};
 /* REAL WORLD sponsor: 畑すば（軽量な店舗別設定） */
-const SPONSORS={hata:{id:"hata",name:"畑すば",tile:20,url:"https://okinawa-turi.jimdofree.com/",fund:"f",fundMin:1,stockRegion:"n",offer:"ミニすば一杯サービス",validMs:3600000,dailyLimit:1,reset:"Asia/Tokyo",api:""}};
+const SPONSORS={hata:{id:"hata",name:"畑すば",tile:20,url:"https://okinawa-turi.jimdofree.com/",fund:"f",fundMin:1,stockRegion:"n",offer:"ミニすば一杯サービス",validMs:3600000,dailyLimit:1,reset:"Asia/Tokyo",api:"https://script.google.com/macros/s/AKfycbypR9j67AotjaEldXdG6r4n865-6x0kYNiTJ2NonnG6mX10ySWSgr0AACn1ThNpSPIDMg/exec"}};
 const REGK=Object.keys(REG);
 // [正式名, 短縮名, 地域, 基準価格, 観光需要, 紹介]
 const T=[
@@ -573,14 +573,14 @@ function refreshHata(){
   const S=SPONSORS.hata,day=sponsorDayKey();
   if(!S.api||(HR&&HR.day===day))return;
   HR={day,open:true};
-  fetch(S.api+"?a=status").then(r=>r.json()).then(j=>{HR={day,open:!!j.open};render()}).catch(()=>{});
+  fetch(S.api+"?a=status").then(r=>r.json()).then(j=>{HR={day,open:!!j.open,closed:!!j.closed,why:j.why||""};render()}).catch(()=>{});
 }
 async function claimRemote(){
   const day=sponsorDayKey();
   try{
     const j=await (await fetch(SPONSORS.hata.api+"?a=issue")).json();
-    HR={day,open:false};
-    if(!j.ok)return {ok:false,reason:"本日の畑すば特典は終了しました"};
+    HR={day,open:false,closed:j.reason==="rest",why:j.why||""};
+    if(!j.ok)return {ok:false,reason:j.reason==="rest"?"本日は畑すばの"+(j.why||"お休み")+"です":"本日の畑すば特典は終了しました"};
     const d=readHataDaily();d[day]={code:j.code,expires:j.expires,used:false,player:"",issuedAt:Date.now()};writeHataDaily(d);
     return {ok:true,code:j.code,expires:j.expires};
   }catch(e){return {ok:false,reason:"サーバーに接続できません。時間をおいてお試しください"}}
@@ -1400,8 +1400,9 @@ function renderSponsor(pi){
   if(!G||!G.sponsor||!G.sponsor.hata||!G.sponsor.hata[pi])return '';
   const H=G.sponsor.hata[pi],D=hataDailyStatus();
   const eligible=sponsorEligible(pi);
-  if(!eligible||!H.seen)return '<div class="sponsor"><b>畑すば 地域スポンサー</b><p class="note">【広告】特典条件：沖縄そばファンド1口以上・北部エリアの筆頭株主の状態で、恩納村に止まると申し込めます。</p><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内を見る</a></div>';
   refreshHata();
+  if(HR&&HR.day===sponsorDayKey()&&HR.closed)return '<div class="sponsor"><b>畑すば お休み</b><p class="note">本日は'+esc(HR.why||"お休み")+'のため、特典の受付をお休みしています。営業日にまたお立ち寄りください。</p></div>';
+  if(!eligible||!H.seen)return '<div class="sponsor"><b>畑すば 地域スポンサー</b><p class="note">【広告】特典条件：沖縄そばファンド1口以上・北部エリアの筆頭株主の状態で、恩納村に止まると申し込めます。</p><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内を見る</a></div>';
   if(H.tap&&H.expires>Date.now()){
     const mins=Math.max(0,Math.ceil((H.expires-Date.now())/60000));
     return '<div class="sponsor"><b>畑すば 来店特典</b><p>'+S.offer+'</p><p class="note">有効期限まで約'+mins+'分</p><div class="coupon">'+esc(H.code)+'</div>'+qrMarkup(H.code)+'<p class="tiny">店頭でQRまたはコードを提示してください。'+(S.api?'店舗側でコードを照合します。1回限りの利用です。':'QRとコードは試作表示です。店舗側の読み取り・使用済み照合はサーバー接続後に有効になります。')+'</p><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内を開く</a></div>';
