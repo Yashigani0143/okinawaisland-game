@@ -252,6 +252,10 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 .sponsor .tiny{font-size:11px;color:var(--muted)}
 
 
+.hcp-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.hcp-seg .btn{padding:9px 4px;font-size:13px}
+.tile.rch{outline:2px dashed #e0b25a;outline-offset:-3px;box-shadow:0 0 0 3px rgba(224,178,90,.4) inset}
+.rl{color:#8a5a00}
 </style>
 
 <div class="wrap">
@@ -278,6 +282,9 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
     <p class="note">ゲーム開始時の日経平均です。実際の値を入力して遊べます（5,000〜200,000）。初期値の40,000は仮の数字です。</p>
     <p class="err" id="nkerr" role="status"></p>
   </div>
+  <div class="card hcp" id="hcp-card"><b>ハンデ（難度）</b>
+    <div class="hcp-seg"><button class="btn" data-hcp="0">やさしい</button><button class="btn" data-hcp="1">ふつう</button><button class="btn" data-hcp="2">むずかしい</button></div>
+    <p class="note" id="hcp-note"></p></div>
   <div class="cta">
     <button class="btn pri" data-u="solo">ソロで始める（相手はAI 3名）</button>
     <button class="btn" data-u="bgm" id="btn-bgm">♪ オープニング曲を流す</button>
@@ -570,17 +577,20 @@ function hataDailyAvailable(){
   return !hataDailyStatus().claimed;
 }
 function refreshHata(){
-  const S=SPONSORS.hata,day=sponsorDayKey();
-  if(!S.api||(HR&&HR.day===day))return;
-  HR={day,open:true};
-  fetch(S.api+"?a=status").then(r=>r.json()).then(j=>{HR={day,open:!!j.open,closed:!!j.closed,why:j.why||""};render()}).catch(()=>{});
+  const S=SPONSORS.hata,day=sponsorDayKey(),now=Date.now(),o=HR&&HR.day===day?HR:null;
+  if(!S.api||(o&&now-o.t<20000))return;
+  HR={day,open:o?o.open:true,closed:o?o.closed:false,why:o?o.why:"",hours:o?o.hours:"",t:now};
+  fetch(S.api+"?a=status").then(r=>r.json()).then(j=>{
+    const n={day,open:!!j.open,closed:!!j.closed,why:j.why||"",hours:j.hours||"",t:Date.now()},ch=!o||o.open!==n.open||o.closed!==n.closed||o.why!==n.why;
+    HR=n;if(ch)render();
+  }).catch(()=>{});
 }
 async function claimRemote(){
   const day=sponsorDayKey();
   try{
     const j=await (await fetch(SPONSORS.hata.api+"?a=issue")).json();
-    HR={day,open:false,closed:j.reason==="rest",why:j.why||""};
-    if(!j.ok)return {ok:false,reason:j.reason==="rest"?"本日は畑すばの"+(j.why||"お休み")+"です":"本日の畑すば特典は終了しました"};
+    HR={day,open:false,closed:j.reason==="rest",why:j.why||"",t:Date.now()};
+    if(!j.ok)return {ok:false,reason:j.reason==="rest"?(j.why==="営業時間外"?"現在は畑すばの営業時間外です（受付 "+(j.hours||"営業時間内")+"）":"本日は畑すばの"+(j.why||"お休み")+"です"):"本日の畑すば特典は終了しました"};
     const d=readHataDaily();d[day]={code:j.code,expires:j.expires,used:false,player:"",issuedAt:Date.now()};writeHataDaily(d);
     return {ok:true,code:j.code,expires:j.expires};
   }catch(e){return {ok:false,reason:"サーバーに接続できません。時間をおいてお試しください"}}
@@ -1262,6 +1272,7 @@ function heroCard(h,sel,dis){
     +'<span class="hh">ゆかり：'+T[HOME[h]][0]+(h===1?'・'+T[PIL][0]+'（山田）':'')+'</span></button>';
 }
 function renderStart(){
+  renderHcp();
   $("strip").innerHTML=T.slice(1).map(t=>'<i style="background:var(--rg-'+t[2]+')"></i>').join("");
   $("legend").innerHTML=REGK.map(k=>'<span><i style="background:var(--rg-'+k+')"></i>'+REG[k]+' '+regTotal[k]+'</span>').join("");
   $("heroes").innerHTML=[0,1,2,3].map(h=>heroCard(h,ui.hero===h,false)).join("");
@@ -1351,6 +1362,7 @@ function renderGame(){
     return '<span class="chip'+(hot?" hot":"")+'" style="--rg:var(--rg-'+k+')"><i></i>'+REG[k]+' '+n+'/'+regTotal[k]+(hot?' 好調'+G.buzz[k]:'')+'</span>';
   }).join("");
 
+  const rchS=reachSet();
   $("board").innerHTML=G.tiles.map((t,i)=>{
     const r=Math.floor(i/6),c=i%6,col=(r%2===0?c:5-c)+1;
     const here=G.players.map(q=>q.pos===i?'<span class="tok" style="--c:var(--p'+q.hero+');--s:15px">'+face(q.hero)+'</span>':"").join("");
@@ -1359,7 +1371,7 @@ function renderGame(){
     const oc=hasOwner?"var(--p"+G.players[t.o].hero+")":"transparent";
     const owner=hasOwner?'<span class="ow"><span class="dot"></span>'+(t.l?"Lv"+t.l:"")+'</span>':'<span class="ow"></span>';
     const label=T[i][0]+(hasOwner?"、"+G.players[t.o].name+"の店 レベル"+t.l:"");
-    return '<button class="tile'+(i===0?" start":"")+(hasOwner?" own":"")+(i===p.pos?" turn":"")+(i===sel?" sel":"")+'" data-a="tile" data-i="'+i+'" aria-label="'+esc(label)+'" style="grid-row:'+(r+1)+';grid-column:'+col+';--reg:'+rg+';--oc:'+oc+'">'
+    return '<button class="tile'+(i===0?" start":"")+(hasOwner?" own":"")+(i===p.pos?" turn":"")+(i===sel?" sel":"")+(rchS.has(i)?" rch":"")+'" data-a="tile" data-i="'+i+'" aria-label="'+esc(label)+'" style="grid-row:'+(r+1)+';grid-column:'+col+';--reg:'+rg+';--oc:'+oc+'">'
       +'<span class="no">'+(i||"")+'</span><span class="here">'+here+'</span>'
       +'<b class="nm">'+T[i][1]+'</b>'+(i===0?'<small>START</small>':owner)+((t.x>0||(G.W.yg.last&&G.W.yg.pos===i&&G.round-G.W.yg.last.r<=1))?'<span class="cut" aria-label="ヤシガニの遮断">蟹</span>':'')+'</button>';
   }).join("");
@@ -1401,6 +1413,7 @@ function renderSponsor(pi){
   const H=G.sponsor.hata[pi],D=hataDailyStatus();
   const eligible=sponsorEligible(pi);
   refreshHata();
+  if(HR&&HR.day===sponsorDayKey()&&HR.closed&&HR.why==="営業時間外")return '<div class="sponsor"><b>畑すば 営業時間外</b><p class="note">特典の受付は '+esc(HR.hours||"営業時間内")+' です。営業時間にまたお立ち寄りください。</p></div>';
   if(HR&&HR.day===sponsorDayKey()&&HR.closed)return '<div class="sponsor"><b>畑すば お休み</b><p class="note">本日は'+esc(HR.why||"お休み")+'のため、特典の受付をお休みしています。営業日にまたお立ち寄りください。</p></div>';
   if(!eligible||!H.seen)return '<div class="sponsor"><b>畑すば 地域スポンサー</b><p class="note">【広告】特典条件：沖縄そばファンド1口以上・北部エリアの筆頭株主の状態で、恩納村に止まると申し込めます。</p><a href="'+S.url+'" target="_blank" rel="noopener">畑すばの案内を見る</a></div>';
   if(H.tap&&H.expires>Date.now()){
@@ -1545,9 +1558,11 @@ function renderAnc(){
       else if(k===5)btns+=jb("6マス前へ",' data-dir="1"')+jb("6マス後ろへ",' data-dir="-1"');
       else btns+=T.map((t,i)=>(i&&t[2]===reg&&i!==cur().pos)?'<button class="qb" data-an="jut" data-k="6" data-to="'+i+'">'+t[1]+'</button>':'').join("");
     }
+    const rv=(my&&duty&&L>0)?reachLine(viewer):"";
     return '<div class="arow'+(on?' on':'')+'"><div class="a1"><span class="pcs">'+A.pc+'</span><div class="at"><b>'+A.n+'</b><small>'+A.g+'代上・'+A.sx+'／'+A.pc+'格</small><small>'+A.sf+'（'+A.sj+'）・'+A.el+'｜零点 '+A.z.toFixed(2)+'</small></div><div class="lv">'+(L?'Lv'+L:'未招')+'</div></div>'
       +'<p class="ae">'+(L?'':'Lv1の効果：')+ancLine(k,Math.max(1,L))+'</p>'
       +'<p class="note">術：'+A.j+'｜'+st+(on?'｜加護中':'')+(jnote?'｜'+jnote:'')+'</p>'
+      +(rv?'<p class="note rl">'+rv+'</p>':'')
       +(btns?'<div class="ab">'+btns+'</div>':'')+'</div>';
   }).join("");
 }
@@ -1831,12 +1846,57 @@ function readFx(id,errId){
 function ga(name,params){
   try{if(window.gtag)gtag('event',name,params)}catch(e){}
 }
+/* ---------- ハンデ戦（難度）と、祖霊の「利き」 ---------- */
+const HCP=[null,{h:[0,1,2,3],c:[0,150,350,550]},{h:[0,2,3,4],c:[0,250,550,850]}];
+const HCPN=["やさしい（従来どおり）","ふつう（公平）","むずかしい"];
+const HCPT=["従来どおりです。あなたが必ず1番手のため、有利です（シミュレーションの目安：あなたの勝率 約41%）。","後手のAIに、祖霊の手持ちと開始資金を上乗せします（目安：あなたの勝率 約25%）。","AIの上乗せを、さらに大きくします（目安：あなたの勝率 約16%）。"];
+try{ui.hcp=+(lsGet("obi_hcp")||0)||0}catch(e){ui.hcp=0}
+function renderHcp(){
+  document.querySelectorAll("[data-hcp]").forEach(b=>b.classList.toggle("pri",+b.dataset.hcp===ui.hcp));
+  const n=document.getElementById("hcp-note");if(n)n.textContent=HCPT[ui.hcp];
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-hcp]");if(b){ui.hcp=+b.dataset.hcp;try{lsSet("obi_hcp",ui.hcp)}catch(x){}renderHcp()}});
+function applyHcp(lv){
+  const t=HCP[lv];if(!t||!G)return;
+  G.hcp=lv;const out=[];
+  G.players.forEach((p,i)=>{
+    if(!i)return;
+    p.cash+=t.c[i];const pool=[0,1,2,3,4,5,6],got=[];
+    for(let n=0;n<t.h[i];n++){const k=pool.splice(rnd(pool.length),1)[0];G.an[i][k]=Math.max(G.an[i][k],1);got.push(ANC[k].n)}
+    out.push(HEROES[p.hero].k+"：祖霊"+got.join("・")+"／+"+t.c[i]+"G");
+  });
+  say("【ハンデ戦："+HCPN[lv]+"】後手のAIに、祖霊の手持ちと開始資金を上乗せ。"+out.join("、"));
+}
+/* 潜在射程エンジン（距離＝周回上の歩数。最大12）*/
+const RE={c:{d:.3,p:.25,h:.2,r:.25,b:1,m:12},dr(d){return Math.min(d/this.c.m,1)},rw(d,v=1){return v*(1+this.c.b*this.dr(d))},
+ev(d,p,v){const q=this.dr(d),w=this.rw(d,v);return{expectedReward:p*w,enjoymentIndex:100*(this.c.d*q+this.c.p*p+this.c.r*Math.min(w/2,1))}}};
+function reachTop(pi){
+  if(!G||G.over||CTX.me<0||!isMyTurn())return[];
+  const k=dutyK(),L=G.an[pi][k];if(!(L>0)||G.flow.j||G.flow.r)return[];
+  const p=G.players[pi],N=42,pos=p.pos,m={};
+  const add=(st,pr)=>{const i=((pos+st)%N+N)%N,o=m[i]||(m[i]={i,st:Math.abs(st),p:0,wrap:pos+st>=N});o.p=Math.min(1,o.p+pr)};
+  if(k<=2)for(let d=1;d<=6;d++)add(k===0?d+1:k===1?2*d:d,1/6);
+  else if(k===3)for(let d=1;d<=6;d++){add(d,1/12);add(-d,1/12)}
+  else if(k===4)add(0,1);
+  else if(k===5){add(6,1);add(-6,1)}
+  else{const rg=pos===0?"s":T[pos][2];T.forEach((t,i)=>{if(i&&t[2]===rg&&i!==pos)add(i-pos,1)})}
+  return Object.values(m).map(o=>{
+    const t=G.tiles[o.i];let v=o.i===0?1.5:t.o<0?(p.cash>=buyCost(o.i,pi)+350?2:.8):t.o===pi?1.2:.3;if(o.wrap)v+=.5;
+    return Object.assign(o,{v},RE.ev(o.st,o.p,v));
+  }).sort((a,b)=>b.expectedReward-a.expectedReward).slice(0,3);
+}
+function reachLine(pi){
+  const r=reachTop(pi);if(!r.length)return"";
+  return "利き（届く見込みの高いマス）："+r.map((o,n)=>["◎","○","△"][n]+" "+T[o.i][1]+"（期待"+o.expectedReward.toFixed(1)+"）").join("　");
+}
+function reachSet(){const v=CTX.me;return(ui.asheet&&G&&v>=0)?new Set(reachTop(v).map(o=>o.i)):new Set()}
 function startSolo(){
-  ga('game_start',{mode:'solo'});
+  ga('game_start',{mode:'solo',hcp:ui.hcp||0});
   runId++;aiBusy=false;
   const ps=[{name:HEROES[ui.hero].k+"（あなた）",hero:ui.hero}];
   [0,1,2,3].filter(h=>h!==ui.hero).forEach(h=>ps.push({name:HEROES[h].k+"（AI）",hero:h,ai:true}));
   G=newGame(ps,readFx("fxbase","fxerr"),readNk("nkbase","nkerr"));CTX={mode:"solo",me:0,code:null,host:false};
+  applyHcp(ui.hcp||0);
   ui.sel=null;ui.turnKey="";ui.menu=false;ui.leaveArm=false;ui.sheet=false;ui.asheet=false;
   persist();show("game");
 }
