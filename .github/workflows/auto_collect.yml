@@ -1,0 +1,26 @@
+name: 沖縄リアル連動データ自動収集
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # 毎日朝9時（日本時間）に自動実行
+  workflow_dispatch:     # GitHub画面から手動で「今すぐ実行」もできるボタンを追加
+
+permissions:
+  contents: write
+
+jobs:
+  update-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run collector
+        run: python update_okinawa_data.py
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "自動収集: 沖縄ニュースを更新" && git push)
