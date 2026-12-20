@@ -22,6 +22,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  <button id="se-toggle-btn" onclick="toggleSound()">🔊 効果音・環境音：ON</button>
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -375,9 +376,6 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
   <div class="top">
     <p class="eyebrow">OKINAWA BUSINESS ISLAND</p>
     <button class="menu" data-u="menu">メニュー</button>
-    <button id="se-toggle-btn" onclick="toggleSound()" style="position:fixed; top:12px; right:12px; z-index:9999; padding:8px 12px; border-radius:20px; background:#0f172a; color:#fff; border:1px solid #38bdf8; cursor:pointer;">🔊 効果音・環境音：ON</button>
-          <button class="btn" id="se-toggle-btn" onclick="toggleSound()">🔊 効果音・BGM：ON</button>
-      <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
   </div>
   <div class="card menu-panel" id="menu" hidden>
     <button class="btn" data-u="title" id="btn-title">タイトルへ戻る</button>
@@ -2183,7 +2181,7 @@ renderOnline();
 realInit();
 boot();
 })();
-// --- 効果音＆環境音＆自作BGM読み込みエンジン ---
+  // --- 効果音＆環境音エンジン（外部音声ファイル不要） ---
 let soundEnabled = true;
 let audioCtx = null;
 let waveNode = null;
@@ -2202,36 +2200,18 @@ function toggleSound() {
   soundEnabled = !soundEnabled;
   const btn = document.getElementById('se-toggle-btn');
   if (btn) {
-    btn.textContent = soundEnabled ? '🔊 効果音・BGM：ON' : '🔇 効果音・BGM：OFF';
+    btn.textContent = soundEnabled ? '🔊 効果音・環境音：ON' : '🔇 効果音・環境音：OFF';
   }
   if (soundEnabled) {
     initAudio();
     playSE('click');
     startAmbientWave();
-    startBGM();
   } else {
     stopAmbientWave();
-    stopBGM();
   }
 }
 
-// 自作BGM（bgm.mp3）の再生開始
-function startBGM() {
-  const bgm = document.getElementById('bgm-audio');
-  if (!soundEnabled || !bgm) return;
-  bgm.volume = 0.35; // 効果音が聞こえやすいように音量を35%に設定（0.0〜1.0で調整可）
-  bgm.play().catch(e => console.log("再生待機中:", e));
-}
-
-// 自作BGMの停止
-function stopBGM() {
-  const bgm = document.getElementById('bgm-audio');
-  if (bgm) {
-    bgm.pause();
-  }
-}
-
-// 沖縄の波の音（やさしい環境音）
+// 沖縄の波の音（やさしい環境音）を合成して流す
 function startAmbientWave() {
   if (!soundEnabled || waveNode) return;
   initAudio();
@@ -2241,16 +2221,17 @@ function startAmbientWave() {
   for (let i = 0; i < bufferSize; i++) {
     output[i] = Math.random() * 2 - 1;
   }
+
   const whiteNoise = audioCtx.createBufferSource();
   whiteNoise.buffer = noiseBuffer;
   whiteNoise.loop = true;
 
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.value = 320;
+  filter.frequency.value = 320; // 波の低い音だけ通す
 
   const gainNode = audioCtx.createGain();
-  gainNode.gain.value = 0.015; // BGMの邪魔にならないごく小さな波音
+  gainNode.gain.value = 0.025; // 邪魔にならない小さな環境音
 
   whiteNoise.connect(filter);
   filter.connect(gainNode);
@@ -2266,7 +2247,7 @@ function stopAmbientWave() {
   }
 }
 
-// 場面ごとの効果音
+// 場面ごとの効果音（サイコロ・コイン・祖霊の祈り）
 function playSE(type) {
   if (!soundEnabled) return;
   initAudio();
@@ -2277,6 +2258,7 @@ function playSE(type) {
   gain.connect(audioCtx.destination);
 
   if (type === 'dice') {
+    // サイコロ：軽快なカタカタ音
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(520, now);
     osc.frequency.exponentialRampToValueAtTime(180, now + 0.09);
@@ -2285,39 +2267,32 @@ function playSE(type) {
     osc.start(now);
     osc.stop(now + 0.09);
   } else if (type === 'coin') {
+    // 購入・収入・周回ボーナス：チャリン！音
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(987, now);
-    osc.frequency.setValueAtTime(1318, now + 0.08);
+    osc.frequency.setValueAtTime(987, now); // シ
+    osc.frequency.setValueAtTime(1318, now + 0.08); // ミ
     gain.gain.setValueAtTime(0.12, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
     osc.start(now);
     osc.stop(now + 0.28);
   } else if (type === 'pray') {
+    // 旧暦の祈り・祖霊召喚：琉球音階風の神秘的な響き
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, now);
-    osc.frequency.setValueAtTime(659.25, now + 0.12);
-    osc.frequency.setValueAtTime(783.99, now + 0.24);
+    osc.frequency.setValueAtTime(523.25, now); // ド
+    osc.frequency.setValueAtTime(659.25, now + 0.12); // ミ
+    osc.frequency.setValueAtTime(783.99, now + 0.24); // ソ
     gain.gain.setValueAtTime(0.14, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
     osc.start(now);
     osc.stop(now + 0.55);
   } else {
+    // 通常ボタンクリック
     osc.type = 'sine';
     osc.frequency.setValueAtTime(600, now);
     gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
     osc.start(now);
     osc.stop(now + 0.05);
-  }
-}
-
-// 画面のどこかを最初にクリックしたタイミングで自動的に自作BGMと波の音をスタート
-document.addEventListener('pointerdown', () => {
-  if (soundEnabled) {
-    startAmbientWave();
-    startBGM();
-  }
-}, { once: true });
   }
 }
 </script>
