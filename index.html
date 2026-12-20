@@ -375,6 +375,9 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
   <div class="top">
     <p class="eyebrow">OKINAWA BUSINESS ISLAND</p>
     <button class="menu" data-u="menu">メニュー</button>
+    <button id="se-toggle-btn" onclick="toggleSound()" style="position:fixed; top:12px; right:12px; z-index:9999; padding:8px 12px; border-radius:20px; background:#0f172a; color:#fff; border:1px solid #38bdf8; cursor:pointer;">🔊 効果音・環境音：ON</button>
+          <button class="btn" id="se-toggle-btn" onclick="toggleSound()">🔊 効果音・BGM：ON</button>
+      <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
   </div>
   <div class="card menu-panel" id="menu" hidden>
     <button class="btn" data-u="title" id="btn-title">タイトルへ戻る</button>
