@@ -1,5 +1,21 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+.real-panel{display:grid;gap:10px}
+.real-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.real-head .eyebrow{margin-bottom:2px}
+.real-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.real-tab{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 10px;font-size:11.5px;font-weight:700;min-height:34px}
+.real-tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.real-list{display:grid;gap:8px}
+.real-item{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);display:grid;gap:5px;min-width:0}
+.real-item h3{font-size:14px;line-height:1.45}
+.real-meta{font-size:10.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.real-tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 7px;font-size:10px;font-weight:700}
+.real-item a{color:var(--accent);font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.real-empty{border:1px dashed var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:12px}
+.real-foot{border-top:1px solid var(--line);padding-top:8px}
+
+</style>
 <title>OKINAWA BUSINESS ISLAND</title>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5NNM5DDN"></script>
 <script>
@@ -384,6 +400,22 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 
   <div class="card" id="fxcard"></div>
   <div class="card" id="ygcard"></div>
+  <section class="card real-panel" id="real-events" aria-live="polite">
+    <div class="real-head">
+      <div><p class="eyebrow">OKINAWA REAL LINK</p><h2 class="h">沖縄リアル連動情報</h2></div>
+      <button class="menu" type="button" data-real-reload>情報を更新</button>
+    </div>
+    <p class="note" id="real-status">沖縄のニュース・観光イベント・隠しイベント・特典情報を読み込みます。</p>
+    <div class="real-tabs" role="group" aria-label="情報の種類">
+      <button class="real-tab on" type="button" data-real-tab="all">すべて</button>
+      <button class="real-tab" type="button" data-real-tab="news">沖縄ニュース</button>
+      <button class="real-tab" type="button" data-real-tab="tourism">観光イベント</button>
+      <button class="real-tab" type="button" data-real-tab="hidden">隠しイベント</button>
+      <button class="real-tab" type="button" data-real-tab="rewards">特典データ</button>
+    </div>
+    <div id="real-list" class="real-list"><p class="note">情報を準備しています…</p></div>
+    <p class="note real-foot">※ここに表示する情報はゲーム内の参考情報です。通常ルール・株価・店舗収入・勝敗計算には影響しません。特典の有効性は各提供元でご確認ください。</p>
+  </section>
 
   <div>
     <div class="sec-h"><h2 class="h">琉球すごろく 41市町村</h2><span class="note">番号順に蛇行して進む</span></div>
@@ -1578,9 +1610,102 @@ function onAnc(t,k,dir,to){
     act(aRoll,jp);
   }
 }
+
+/* ---------- 沖縄リアル連動：攻略本の基本ルールから独立した情報レイヤー ---------- */
+const REAL_DATA_URL="data/okinawa-events.json";
+const REAL_CACHE_KEY="obi_real_events_v1";
+let REAL={news:[],tourism:[],hidden_events:[],rewards:[],updated_at:"",source:"",loaded:false,error:""};
+let REAL_TAB="all";
+const REAL_LABEL={news:"沖縄ニュース",tourism:"観光イベント",hidden:"隠しイベント",rewards:"特典データ"};
+function realDate(v){
+  if(!v)return "";
+  const d=new Date(v);
+  return Number.isNaN(d.getTime())?String(v):new Intl.DateTimeFormat("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+}
+function realSafeUrl(v){
+  try{const u=new URL(String(v||""),location.href);return ["https:","http:"].includes(u.protocol)?u.href:""}catch(e){return ""}
+}
+function realNormalize(o){
+  const a=o&&typeof o==="object"?o:{};
+  const approved=x=>Array.isArray(x)?x.filter(v=>v&&v.status==="approved"):[];
+  return {news:approved(a.news),tourism:approved(a.tourism),hidden_events:approved(a.hidden_events),rewards:approved(a.rewards),
+    updated_at:String(a.updated_at||""),source:String(a.source||""),loaded:true,error:""};
+}
+function realLoadCache(){
+  try{const v=JSON.parse(localStorage.getItem(REAL_CACHE_KEY)||"null");if(v)REAL=realNormalize(v)}catch(e){}
+}
+async function realLoad(){
+  const status=$("real-status");
+  if(status)status.textContent="最新の情報ファイルを確認しています…";
+  try{
+    const r=await fetch(REAL_DATA_URL+"?v="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    REAL=realNormalize(j);
+    try{localStorage.setItem(REAL_CACHE_KEY,JSON.stringify(j))}catch(e){}
+    if(status)status.textContent="情報ファイルを読み込みました｜更新："+(realDate(REAL.updated_at)||"記載なし")+"｜承認済み情報のみ表示";
+  }catch(e){
+    REAL.error="情報ファイルに接続できませんでした";
+    if(!REAL.loaded)realLoadCache();
+    if(status)status.textContent=(REAL.loaded?"保存済みの情報を表示中":"まだ情報ファイルがありません")+"｜data/okinawa-events.json を同じサイト内に配置してください。";
+  }
+  REAL.loaded=true;
+  renderRealEvents();
+}
+function realItems(){
+  const out=[];
+  const add=(key,arr)=>arr.forEach(x=>out.push({...x,_kind:key,_label:REAL_LABEL[key]}));
+  add("news",REAL.news);add("tourism",REAL.tourism);add("hidden",REAL.hidden_events);add("rewards",REAL.rewards);
+  return out;
+}
+function realHiddenUnlocked(x,pi){
+  if(!G||pi<0||!G.players[pi])return false;
+  const p=G.players[pi],c=x.conditions||{};
+  if(Number.isInteger(c.tileIndex)&&p.pos!==c.tileIndex)return false;
+  if(c.region&&(p.pos===0?"s":T[p.pos][2])!==c.region)return false;
+  if(c.fundId&&(!G.fsh||!G.fsh[pi]||(G.fsh[pi][c.fundId]||0)<(+c.fundMin||1)))return false;
+  if(c.stockRegion&&topHolder(c.stockRegion)!==pi)return false;
+  return true;
+}
+function setRealHtml(el,h){if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
+function renderRealEvents(){
+  const list=$("real-list");if(!list)return;
+  const pi=piForViewer(),all=realItems();
+  const visible=all.filter(x=>{
+    if(REAL_TAB!=="all"&&x._kind!==REAL_TAB)return false;
+    if(x._kind==="hidden")return realHiddenUnlocked(x,pi);
+    return true;
+  });
+  if(!visible.length){
+    setRealHtml(list,'<div class="real-empty">'+(REAL_TAB==="hidden"?"まだ発見した隠しイベントはありません。盤面を巡り、条件を満たすと表示されます。":"承認済みの情報はまだありません。情報管理用JSONに登録するとここへ表示されます。")+'</div>');
+    return;
+  }
+  setRealHtml(list,visible.map(x=>{
+    const url=realSafeUrl(x.source_url||x.url),date=[realDate(x.start_at||x.date),realDate(x.end_at)].filter(Boolean).join("〜");
+    const region=x.region_label||x.region||"沖縄県内",reward=x.reward||x.offer||"";
+    const description=x.description||x.summary||"";
+    return '<article class="real-item"><div class="real-meta"><span class="real-tag">'+esc(x._label)+'</span><span>'+esc(region)+'</span>'+(date?'<span>'+esc(date)+'</span>':'')+'</div>'
+      +'<h3>'+esc(x.title||"名称未設定")+'</h3>'
+      +(description?'<p class="note">'+esc(description)+'</p>':"")
+      +(reward?'<p class="note"><b>内容・特典：</b>'+esc(reward)+'</p>':"")
+      +(x._kind==="hidden"?'<p class="note">隠しイベント発見！この情報表示は演出用で、基本ゲームの資産・勝率には加算されません。</p>':"")
+      +(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">提供元の情報を確認する ↗</a>':"")
+      +'<div class="real-meta"><span>情報元：'+esc(x.source_name||"情報元未記載")+'</span><span>状態：承認済み</span></div></article>';
+  }).join(""));
+}
+function realInit(){
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-real-reload]");
+    if(b){realLoad();return}
+    const t=e.target.closest("[data-real-tab]");
+    if(t){REAL_TAB=t.dataset.realTab;document.querySelectorAll("[data-real-tab]").forEach(x=>x.classList.toggle("on",x===t));renderRealEvents()}
+  });
+  realLoad();
+}
+
 function render(){
   if(!G||ui.screen!=="game")return;
-  renderGame();renderMoon();renderFx();renderDock();renderHint();renderSheet();renderAnc();
+  renderGame();renderMoon();renderFx();renderDock();renderHint();renderSheet();renderAnc();renderRealEvents();
 }
 
 /* ---------- lobby / online ---------- */
@@ -2052,6 +2177,7 @@ async function boot(){
   if(ui.screen==="start")renderOnline();
 }
 renderOnline();
+realInit();
 boot();
 })();
 </script>
