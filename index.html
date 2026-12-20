@@ -2181,6 +2181,120 @@ renderOnline();
 realInit();
 boot();
 })();
+  // --- 効果音＆環境音エンジン（外部音声ファイル不要） ---
+let soundEnabled = true;
+let audioCtx = null;
+let waveNode = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+// ボタンのON/OFF切り替え
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('se-toggle-btn');
+  if (btn) {
+    btn.textContent = soundEnabled ? '🔊 効果音・環境音：ON' : '🔇 効果音・環境音：OFF';
+  }
+  if (soundEnabled) {
+    initAudio();
+    playSE('click');
+    startAmbientWave();
+  } else {
+    stopAmbientWave();
+  }
+}
+
+// 沖縄の波の音（やさしい環境音）を合成して流す
+function startAmbientWave() {
+  if (!soundEnabled || waveNode) return;
+  initAudio();
+  const bufferSize = 2 * audioCtx.sampleRate;
+  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const output = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    output[i] = Math.random() * 2 - 1;
+  }
+
+  const whiteNoise = audioCtx.createBufferSource();
+  whiteNoise.buffer = noiseBuffer;
+  whiteNoise.loop = true;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 320; // 波の低い音だけ通す
+
+  const gainNode = audioCtx.createGain();
+  gainNode.gain.value = 0.025; // 邪魔にならない小さな環境音
+
+  whiteNoise.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  whiteNoise.start(0);
+  waveNode = whiteNoise;
+}
+
+function stopAmbientWave() {
+  if (waveNode) {
+    waveNode.stop();
+    waveNode = null;
+  }
+}
+
+// 場面ごとの効果音（サイコロ・コイン・祖霊の祈り）
+function playSE(type) {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'dice') {
+    // サイコロ：軽快なカタカタ音
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.09);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (type === 'coin') {
+    // 購入・収入・周回ボーナス：チャリン！音
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(987, now); // シ
+    osc.frequency.setValueAtTime(1318, now + 0.08); // ミ
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+    osc.start(now);
+    osc.stop(now + 0.28);
+  } else if (type === 'pray') {
+    // 旧暦の祈り・祖霊召喚：琉球音階風の神秘的な響き
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, now); // ド
+    osc.frequency.setValueAtTime(659.25, now + 0.12); // ミ
+    osc.frequency.setValueAtTime(783.99, now + 0.24); // ソ
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+    osc.start(now);
+    osc.stop(now + 0.55);
+  } else {
+    // 通常ボタンクリック
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(600, now);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+}
 </script>
 
 </body></html>
