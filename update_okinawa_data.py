@@ -1,14 +1,17 @@
 import json
 import urllib.request
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime
 import hashlib
 import os
 
-JSON_PATH = "okinawa_real_link.json"  # ※実際のJSONファイル名に合わせて変更してください
+JSON_PATH = "okinawa_real_link.json"
+
+# 日本語キーワードを安全なURL形式に変換して設定
+query = urllib.parse.quote("沖縄 観光 OR 経済")
 RSS_URLS = [
-    # 沖縄関連ニュースの検索RSS（GoogleニュースRSSの例）
-    "https://google.com"
+    f"https://google.com{query}&hl=ja&gl=JP&ceid=JP:ja"
 ]
 
 def load_json():
@@ -29,7 +32,7 @@ def fetch_rss_items(url, limit=5):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     items = []
     try:
-        with urllib.request.urlopen(req, timeout=10) as res:
+        with urllib.request.urlopen(req, timeout=15) as res:
             xml_data = res.read()
         root = ET.fromstring(xml_data)
         for item in root.findall(".//item")[:limit]:
@@ -38,12 +41,12 @@ def fetch_rss_items(url, limit=5):
             pub_date = item.findtext("pubDate") or ""
             source_el = item.find("source")
             source_name = source_el.text if source_el is not None else "RSS配信"
-            
+
             item_id = "auto-" + hashlib.md5(link.encode("utf-8")).hexdigest()[:8]
             items.append({
                 "id": item_id,
                 "title": title.split(" - ")[0],
-                "status": "draft",  # 安全のため下書きで追加（確認後 approved に変更）
+                "status": "draft",
                 "summary": f"{pub_date[:16]} 配信の沖縄関連トピックです。",
                 "date": datetime.now().strftime("%Y-%m-%d"),
                 "region_label": "沖縄県内",
@@ -57,7 +60,7 @@ def fetch_rss_items(url, limit=5):
 def main():
     data = load_json()
     existing_ids = {n["id"] for n in data.get("news", [])}
-    
+
     added = 0
     for url in RSS_URLS:
         for new_item in fetch_rss_items(url):
