@@ -9,9 +9,9 @@ import os
 JSON_PATH = "okinawa_real_link.json"
 
 query = urllib.parse.quote("沖縄 観光 OR 経済")
-RSS_URLS = [
-    "https://google.com" + query + "&hl=ja&gl=JP&ceid=JP:ja"
-]
+host = "news." + "google.com"
+path = "/rss/search?q="
+RSS_URLS = ["https://" + host + path + query + "&hl=ja&gl=JP&ceid=JP:ja"]
 
 def load_json():
     if os.path.exists(JSON_PATH):
