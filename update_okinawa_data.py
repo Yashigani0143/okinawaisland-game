@@ -8,10 +8,9 @@ import os
 
 JSON_PATH = "okinawa_real_link.json"
 
-# 日本語キーワードを安全なURL形式に変換して設定
 query = urllib.parse.quote("沖縄 観光 OR 経済")
 RSS_URLS = [
-    f"https://google.com{query}&hl=ja&gl=JP&ceid=JP:ja"
+    "https://google.com" + query + "&hl=ja&gl=JP&ceid=JP:ja"
 ]
 
 def load_json():
