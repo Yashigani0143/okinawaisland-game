@@ -2,7 +2,58 @@
   "schema_version": 1,
   "updated_at": "2026-12-21",
   "source": "沖縄ビジネスアイランド運営",
-  "news": [],
+  "news": [
+    {
+      "id": "auto-42c2dc7c",
+      "title": "「谷茶ベイ」をリブランド 「沖縄マリオット」に",
+      "status": "draft",
+      "summary": "Sat, 19 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-21",
+      "region_label": "沖縄県内",
+      "source_name": "観光経済新聞",
+      "source_url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBrWlR2WkhYcXJpRzZDZ0xjN2FwUkNPQjRUTUNMWXZrSy1hVlBhYk91eHdFbjR6QkZ6aU5iU2M5UEU0UEdjeXhxbmNTX29GVWZYZEhFUw?oc=5"
+    },
+    {
+      "id": "auto-638d06de",
+      "title": "沖縄を「テストベッド」に 県民所得向上やＡＸ推進 経済同友会、県に提言",
+      "status": "draft",
+      "summary": "Thu, 17 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-21",
+      "region_label": "沖縄県内",
+      "source_name": "琉球新報デジタル",
+      "source_url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB6NkE2ZkhBMlpnU2JKQVV6ZDhzSm9SRnltc2lldFV3NVFiTjBOUGFOc3NaYWY3TDQzZE5GdEhiYUwweFRWYU5rbHMtWWJ3bnk5R2QzWld0REF0YWdUSUdXaw?oc=5"
+    },
+    {
+      "id": "auto-2dff8962",
+      "title": "AIの利活用や離島振興を沖縄経済同友会が県に提言",
+      "status": "draft",
+      "summary": "Fri, 18 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-21",
+      "region_label": "沖縄県内",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9Qdk1lMkdnYU9pZkNTSzZqVWZGR3pzbTU1SFVVRG9PNWFxNXhFM3NITzNHUjFSX3pxbHlSYU9aRE9xWFFJdGZMdHNDdWk4QQ?oc=5"
+    },
+    {
+      "id": "auto-6bc35ae8",
+      "title": "障がい者の観光 不安解消が鍵に 設備整備と気遣い両輪 沖縄市で講習 車いすの三代さん講演",
+      "status": "draft",
+      "summary": "Sun, 20 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-21",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5veVJtdjR3VUdXX0ZmU3ozUFdxMFJ4MUg1S2ZqLVZvbmMzZzJPczFtYlkyTThYNUE2c18tcTFGdlFpQVpCTWFxV3R1eFVJN29TUnNBYUxEUVhCbjVRV0E?oc=5"
+    },
+    {
+      "id": "auto-49e5d6de",
+      "title": "沖縄でペルーセミナー開催、沖縄とペルーの新たな経済連携の可能性を模索(日本、ペルー) | ビジネス短信",
+      "status": "draft",
+      "summary": "Thu, 17 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-21",
+      "region_label": "沖縄県内",
+      "source_name": "ジェトロ（日本貿易振興機構）",
+      "source_url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE05U2w5MU8yVzU4aER0OU5YVXVBdEpEUHhDMzM2UmZQWG1Wa19VTkVKSGlaZjVfR2ZXRFlaUDNlU2RCYlZKMGxaSGFqZ3ZEREhnVTRpdUFFeVNHZUFzWkI1a0VMQUlEeVRLYlcxUS1R?oc=5"
+    }
+  ],
   "tourism": [],
   "hidden_events": [],
   "rewards": []
