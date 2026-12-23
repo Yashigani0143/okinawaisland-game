@@ -1,8 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-709566c5",
+      "title": "和光小に県観光功労賞 和光鶴川小も 長年の平和学習評価",
+      "status": "draft",
+      "summary": "Tue, 22 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-23",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5kVDdwWjVoQ0JLYlpTdkltTGNxWlRjbG02MUlEa1lXODVJU1hTY2V2M0JhUU4yV2RGdzBaa1BvMy13N3cxUERlcHFlc1lDM1BwRWJBQktnb1VVanpyQ3c?oc=5"
+    },
+    {
+      "id": "auto-382e7aa3",
+      "title": "観光1兆円超えでも「辛抱」は続く？ 2026年の沖縄経済を振り返る",
+      "status": "draft",
+      "summary": "Wed, 23 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-23",
+      "region_label": "沖縄県内",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE00T3JUWTY0OEFySWI0LWh2N1dlUy14SmZFYnBEdkVBMFM3N1dXVTFEbmtHZWk2NVEwclI0SlQxUFVXRUN1UC15Z1k0MmZqdw?oc=5"
+    },
+    {
+      "id": "auto-47c8ea45",
+      "title": "観光1兆円超えでも「辛抱」は続く? 2026年の沖縄経済を振り返る（FNNプライムオンライン）",
+      "status": "draft",
+      "summary": "Wed, 23 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-23",
+      "region_label": "沖縄県内",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5YblJ6TlZSNWczMVZoRVBNNU5oU19UM2VPUW91b2VPMVpoOWdabXFlLWNZcXgtUWZjSDlrQXNSTGdSZFJMdm1HV1pmVlJvdG9PZkhLNXE1UmluV1drZzZqR3RwZGQwNDZSM1RBRm9PenZLdmlZUzczbFNXX0J0T00?oc=5"
+    },
     {
       "id": "auto-d391c184",
       "title": "ＡＩの利活用や離島振興を沖縄経済同友会が県に提言",
