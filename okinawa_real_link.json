@@ -1,8 +1,48 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-71634e1f",
+      "title": "九州・沖縄の27年度経済成長率1.1% 消費回復と半導体投資がけん引",
+      "status": "draft",
+      "summary": "Wed, 23 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-24",
+      "region_label": "沖縄県内",
+      "source_name": "日本経済新聞",
+      "source_url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5udXRtV3lubHR1SFJScGFleFJld1hyak9UYzRRRldNd2NsWkNOWTNvUVIxRFR1cGl4SE5PYmRSYkI2c3JiNUpoY3F3alNxUG1LOUVPalk2NlJNa0lpeElrTzdYQS1IaFhtbEpVVQ?oc=5"
+    },
+    {
+      "id": "auto-eb6f17d3",
+      "title": "ダイブ、沖縄県令和8年度観光人材育成・確保促進事業の「沖縄観光キャリアカレッジ」の運営事務局を受託",
+      "status": "draft",
+      "summary": "Wed, 23 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-24",
+      "region_label": "沖縄県内",
+      "source_name": "AGARA 紀伊民報",
+      "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1KSXJNdUdmRC1WLVdHTk54MlBnUUJyTVEwWF9STkx2bWVvLWlJd282V0dBTnBGMlltX0I1Yk1CM1piRGtUZVdzMzJCRDF2THM?oc=5"
+    },
+    {
+      "id": "auto-bef2e8fa",
+      "title": "大規模地震・大津波災害に備え連携 沖縄県主催の宮古圏域観光危機管理図上訓練 滞留観光客対応",
+      "status": "draft",
+      "summary": "Wed, 23 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-24",
+      "region_label": "沖縄県内",
+      "source_name": "miyakoshinpo.com",
+      "source_url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBYVmd4YXFoVDN6T3h2RmhRS3kwcXk2TjFhS19lTzB0cmF1WUdpdjVEeXhnWDdzZVQ4b3RhaTZrc1BnU2NIaHc?oc=5"
+    },
+    {
+      "id": "auto-01fc05ec",
+      "title": "九州・沖縄の実質経済成長率、２０２７年度プラス１・１％見通し…消費税率引き下げで物価上昇鈍化を見込む",
+      "status": "draft",
+      "summary": "Thu, 24 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-24",
+      "region_label": "沖縄県内",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4zNGtDZXlQNnF1UDRkMTdzSzlyNXBFRWNNZVBiOTByM1lxRUxCY3J1SUJTbWlzblhOYjJma3dmODNVT3Bfc2ZiVUp0SVNSWWVnaGpjNVdVM205bC1SQ21VckdnWUtJZ2ZwZldzRnh3U2puTXltQXVyNXBrYWlVaE0?oc=5"
+    },
     {
       "id": "auto-709566c5",
       "title": "和光小に県観光功労賞 和光鶴川小も 長年の平和学習評価",
