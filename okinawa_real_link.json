@@ -1,8 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-cd826278",
+      "title": "沖縄政策協議会",
+      "status": "draft",
+      "summary": "Thu, 24 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-25",
+      "region_label": "沖縄県内",
+      "source_name": "首相官邸",
+      "source_url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFB6blQxdGZ5blRGcEVzMV80UjlDMm1JS2JGSXRUTTkxTmVXMWUtelVaeVktcXExU21CeGQyWEg1bzV4WkdIZ3pWei1BbUdVdjBpYVJ6aDI0WTZCdnh3YldNR3VjX0E0cms3SG1YX0dKdzI?oc=5"
+    },
+    {
+      "id": "auto-3630bfc0",
+      "title": "ガソリン最高値更新、ナフサ不足に揺れた沖縄の1年 首里城完成とジャングリア赤字…2027年、暮らしはどう変わる？【回顧2026】",
+      "status": "draft",
+      "summary": "Thu, 24 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-25",
+      "region_label": "沖縄県内",
+      "source_name": "TBS NEWS DIG",
+      "source_url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBuemZkTHVFSDJJTGRnVWw1Wm13dGp3SUkzRURJQlhyZWtLNEp3SHVBSDYzdmpsY0VFS1JJSmx2UFlpQXZKekhQREs4TVg4OXREaU5vSm1yX0IyVDRfNHY0c1BmMA?oc=5"
+    },
+    {
+      "id": "auto-bbdd8dde",
+      "title": "謎を解いて物語を進める観光体験 県庁前など3駅周辺が舞台 ゆいレールで巡る謎解きコンテンツ",
+      "status": "draft",
+      "summary": "Fri, 25 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-25",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBWQlBfSVFyZVFGWnFCV0dXemdUWVhTOTNObFUyTVBwS0ZZVWMxZ1FBRU93QkZzMzU0OXh1dDNBOUxrUlB0a1FBOWR1eEUtTTAyalctUW8xNkVTRkdxbEE?oc=5"
+    },
     {
       "id": "auto-71634e1f",
       "title": "九州・沖縄の27年度経済成長率1.1% 消費回復と半導体投資がけん引",
