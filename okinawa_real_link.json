@@ -1,8 +1,48 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-8cda2dde",
+      "title": "11月入域観光客 最多90万人 首里城公開など影響 沖縄",
+      "status": "draft",
+      "summary": "Fri, 25 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-26",
+      "region_label": "沖縄県内",
+      "source_name": "琉球新報デジタル",
+      "source_url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE55ekhVbWtwRFFyam1XRDdwakE0UUlSU1ljRXR4LTh3aTJsb1g3QkNzWGthbjFtckhzUzdZSjZlaGVUZHhDcm13Y25wblEzMFlMRjB5Zm1KWFFpc2tJQllHT1hR?oc=5"
+    },
+    {
+      "id": "auto-36b996d8",
+      "title": "11月の沖縄観光客 過去最多の90万人 首里城公開など影響",
+      "status": "draft",
+      "summary": "Fri, 25 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-26",
+      "region_label": "沖縄県内",
+      "source_name": "47NEWS",
+      "source_url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE84ZEdmZmFrRC10bGVrZ212b0NuRWdhVHlzZ3AwMnBvTl9sQ1pJX2UySTV2YlpPVnpyVU5SZkkyc1dCcEtYaktyQ0c0bw?oc=5"
+    },
+    {
+      "id": "auto-e665fec7",
+      "title": "11月の沖縄観光客数90万9200人 前年同月比1.6％増 首里城正殿の一般公開などが要因",
+      "status": "draft",
+      "summary": "Sat, 26 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-26",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE0zc2R2cU10UmsxUkVCQU1nUWdZVWloNjAzRk9aSUI3U2lBcUQ1dXFlc1BnZVNtQWZ2LXMwcDVudWV1bnlJVUNYa09iOERDZ2pxT1RNVGlUVEswRkVfX1E?oc=5"
+    },
+    {
+      "id": "auto-68efca0f",
+      "title": "11月の沖縄観光客 過去最多の90万人 首里城公開など影響（琉球新報）",
+      "status": "draft",
+      "summary": "Sat, 26 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-26",
+      "region_label": "沖縄県内",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9sRzYwQW1STnVWMmh4S29JTmoxdnl5YmhIdGFsb1dSeHhMZmV3bFR6aXFydzY2YmlSYnpyeGhUUTV4bWFZYklTT2JlMDgwZUVvejR0REJtV3hDaWxyUllQamhfYXZlbldIdmhrc1BHYmNSSW1Nd0luUVo0YThRdmc?oc=5"
+    },
     {
       "id": "auto-9fd07b7f",
       "title": "政府、沖縄へ鉄軌道導入の検討協議体 2027年度予算案に関連費",
