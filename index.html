@@ -1,6 +1,19 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
-.real-panel{display:grid;gap:10px}
+.real-panel{display:block}
+.real-sum{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.real-sum::-webkit-details-marker{display:none}
+.real-sum:after{content:"▾";color:var(--muted);font-size:14px;transition:transform .2s}
+.real-panel[open] .real-sum:after{transform:rotate(180deg)}
+.real-sum .eyebrow{margin:0}
+.real-ttl{display:block;font-size:15px;line-height:1.3}
+.real-badges{margin-left:auto}
+.real-badge{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:4px 10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.real-badge.new{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.real-badge.hot{background:#c8402f;color:#fff;border-color:#c8402f;animation:realpulse 1.6s ease-in-out infinite}
+@keyframes realpulse{50%{box-shadow:0 0 0 5px rgba(200,64,47,.28)}}
+@media (prefers-reduced-motion:reduce){.real-badge.hot{animation:none}}
+.real-body{display:grid;gap:10px;margin-top:10px}
 .real-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .real-head .eyebrow{margin-bottom:2px}
 .real-tabs{display:flex;flex-wrap:wrap;gap:6px}
@@ -363,6 +376,8 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
   <div class="heroes sm" id="lb-heroes"></div>
   <div id="lb-fxwrap"><label for="lb-fx">為替の基準レート（円／ドル・ホストが設定）</label><input id="lb-fx" type="text" inputmode="decimal" autocomplete="off" value="150"><label for="lb-nk">日経平均の開始値（ホストが設定）</label><input id="lb-nk" type="text" inputmode="numeric" autocomplete="off" value="40000"></div>
   <label class="chk" id="lb-aiwrap"><input type="checkbox" id="lb-ai" checked> 空席をAIで埋める</label>
+  <label class="chk" id="lb-hcpwrap"><input type="checkbox" id="lb-hcp" checked> 手番ハンデ（4人のとき、後手に祖霊と開始資金を上乗せ）</label>
+  <p class="note" id="lb-hcpnote">1番手は上乗せなし。2〜4番手に、祖霊1・2・3体と開始資金 +150・350・550G。シミュレーションでは、各手番の勝率がほぼ25%になります。</p>
   <div class="cta">
     <button class="btn pri" data-u="ostart" id="lb-start">ゲーム開始</button>
     <button class="btn" data-u="leave">退室してタイトルへ</button>
@@ -402,12 +417,10 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
 
   <div class="card" id="fxcard"></div>
   <div class="card" id="ygcard"></div>
-  <section class="card real-panel" id="real-events" aria-live="polite">
-    <div class="real-head">
-      <div><p class="eyebrow">OKINAWA REAL LINK</p><h2 class="h">沖縄リアル連動情報</h2></div>
-      <button class="menu" type="button" data-real-reload>情報を更新</button>
-    </div>
-    <p class="note" id="real-status">沖縄のニュース・観光イベント・隠しイベント・特典情報を読み込みます。</p>
+  <details class="card real-panel" id="real-events">
+    <summary class="real-sum"><span><span class="eyebrow">OKINAWA REAL LINK</span><b class="real-ttl">沖縄リアル連動情報</b></span><span class="real-badges" id="real-badges" aria-live="polite"></span></summary>
+    <div class="real-body">
+    <div class="real-head"><p class="note" id="real-status">沖縄のニュース・観光イベント・隠しイベント・特典情報を読み込みます。</p><button class="menu" type="button" data-real-reload>情報を更新</button></div>
     <div class="real-tabs" role="group" aria-label="情報の種類">
       <button class="real-tab on" type="button" data-real-tab="all">すべて</button>
       <button class="real-tab" type="button" data-real-tab="news">沖縄ニュース</button>
@@ -417,7 +430,8 @@ details.card ul{padding-left:1.2em;margin-top:8px;display:grid;gap:5px;font-size
     </div>
     <div id="real-list" class="real-list"><p class="note">情報を準備しています…</p></div>
     <p class="note real-foot">※ここに表示する情報はゲーム内の参考情報です。通常ルール・株価・店舗収入・勝敗計算には影響しません。特典の有効性は各提供元でご確認ください。</p>
-  </section>
+    </div>
+  </details>
 
   <div>
     <div class="sec-h"><h2 class="h">琉球すごろく 41市町村</h2><span class="note">番号順に蛇行して進む</span></div>
@@ -1669,9 +1683,37 @@ function realHiddenUnlocked(x,pi){
   if(c.stockRegion&&topHolder(c.stockRegion)!==pi)return false;
   return true;
 }
+const REAL_SEEN_KEY="obi_real_seen_v1";
+let REAL_SEEN=new Set();
+try{REAL_SEEN=new Set(JSON.parse(localStorage.getItem(REAL_SEEN_KEY)||"[]"))}catch(e){}
+const realKey=x=>x._kind+":"+(x.id||x.title||"");
+function realSeen(x){return x._kind==="hidden"?!!(G&&G.rs&&G.rs[realKey(x)]):REAL_SEEN.has(realKey(x))}
+function realMarkSeen(list){
+  let ch=false;
+  list.forEach(x=>{
+    if(realSeen(x))return;
+    if(x._kind==="hidden"){if(G){G.rs=G.rs||{};G.rs[realKey(x)]=1}}
+    else{REAL_SEEN.add(realKey(x));ch=true}
+  });
+  if(ch)try{localStorage.setItem(REAL_SEEN_KEY,JSON.stringify([...REAL_SEEN].slice(-300)))}catch(e){}
+}
+function realUnlocked(pi){return realItems().filter(x=>x._kind!=="hidden"||realHiddenUnlocked(x,pi))}
+function renderRealBadge(){
+  const b=$("real-badges"),d=$("real-events");if(!b||!d)return;
+  const un=realUnlocked(piForViewer());
+  if(d.open)realMarkSeen(un);
+  const fresh=un.filter(x=>!realSeen(x)),hid=fresh.filter(x=>x._kind==="hidden").length;
+  let t,c="real-badge";
+  if(hid){t="🔔 隠しイベント発見！";c+=" hot"}
+  else if(fresh.length){t="NEW "+fresh.length;c+=" new"}
+  else t=un.length?("全"+un.length+"件"):"準備中";
+  const h='<span class="'+c+'">'+t+'</span>';
+  if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}
+}
 function setRealHtml(el,h){if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
 function renderRealEvents(){
   const list=$("real-list");if(!list)return;
+  renderRealBadge();
   const pi=piForViewer(),all=realItems();
   const visible=all.filter(x=>{
     if(REAL_TAB!=="all"&&x._kind!==REAL_TAB)return false;
@@ -1696,6 +1738,7 @@ function renderRealEvents(){
   }).join(""));
 }
 function realInit(){
+  const dt=$("real-events");if(dt)dt.addEventListener("toggle",renderRealBadge);
   document.addEventListener("click",e=>{
     const b=e.target.closest("[data-real-reload]");
     if(b){realLoad();return}
@@ -1719,7 +1762,7 @@ function renderLobby(){
   $("lb-seats").innerHTML=room.seats.length?room.seats.map(s=>'<li>'+tok(s.hero,26)+'<b>'+esc(s.name)+(s.uid===UID?"（あなた）":"")+'</b><small class="note">'+(room.meta&&s.uid===room.meta.host?"ホスト":"")+'</small></li>').join(""):'<li><b class="note">参加者を待っています…</b></li>';
   $("lb-heroes").innerHTML=[0,1,2,3].map(h=>heroCard(h,me&&me.hero===h,taken.has(h))).join("");
   const host=!!(room.meta&&room.meta.host===UID);
-  $("lb-start").hidden=!host;$("lb-aiwrap").hidden=!host;$("lb-fxwrap").hidden=!host;
+  $("lb-start").hidden=!host;$("lb-aiwrap").hidden=!host;$("lb-hcpwrap").hidden=!host;$("lb-hcpnote").hidden=!host;$("lb-fxwrap").hidden=!host;
   $("lb-start").disabled=!(room.seats.length>=2||$("lb-ai").checked);
   $("lb-wait").textContent=host?"":"ホストがゲームを開始するのを待っています。";
 }
@@ -1909,6 +1952,7 @@ async function onlineStart(){
   if(ps.length<2){oerr("2人以上が必要です（AIで埋めるにチェックしてください）");return}
   const g=newGame(ps,readFx("lb-fx","lb-err"),readNk("lb-nk","lb-err"));g.rev=1;
   room.meta.status="play";G=g;CTX.me=G.players.findIndex(p=>p.uid===UID);
+  if(ps.length===4&&$("lb-hcp")&&$("lb-hcp").checked)applyHcp(1);
   runId++;ui.sel=null;ui.turnKey="";ui.sheet=false;ui.asheet=false;
   hostBroadcast({t:"state",G,force:true});hostSave();show("game");pump();
 }
@@ -1990,9 +2034,9 @@ function applyHcp(lv){
     if(!i)return;
     p.cash+=t.c[i];const pool=[0,1,2,3,4,5,6],got=[];
     for(let n=0;n<t.h[i];n++){const k=pool.splice(rnd(pool.length),1)[0];G.an[i][k]=Math.max(G.an[i][k],1);got.push(ANC[k].n)}
-    out.push(HEROES[p.hero].k+"：祖霊"+got.join("・")+"／+"+t.c[i]+"G");
+    out.push((p.name||HEROES[p.hero].k)+"：祖霊"+got.join("・")+"／+"+t.c[i]+"G");
   });
-  say("【ハンデ戦："+HCPN[lv]+"】後手のAIに、祖霊の手持ちと開始資金を上乗せ。"+out.join("、"));
+  say("【ハンデ戦："+HCPN[lv]+"】後手に、祖霊の手持ちと開始資金を上乗せ。"+out.join("、"));
 }
 /* 潜在射程エンジン（距離＝周回上の歩数。最大12）*/
 const RE={c:{d:.3,p:.25,h:.2,r:.25,b:1,m:12},dr(d){return Math.min(d/this.c.m,1)},rw(d,v=1){return v*(1+this.c.b*this.dr(d))},
@@ -2100,10 +2144,11 @@ bgm.loop=true;
 bgm.preload="none";
 function bgmLabel(t){const b=document.getElementById("btn-bgm");if(b)b.textContent=t}
 function bgmToggle(){
-  if(bgm.paused){bgm.play().then(()=>bgmLabel("■ 曲を止める")).catch(()=>bgmLabel("♪ 曲が見つかりません（audio/opening.mp3）"))}
+  if(bgm.paused){try{stopBGM()}catch(e){}bgm.play().then(()=>bgmLabel("■ 曲を止める")).catch(()=>bgmLabel("♪ 曲が見つかりません（audio/opening.mp3）"))}
   else{bgm.pause();bgmLabel("♪ オープニング曲を流す")}
 }
 function bgmStop(){bgm.pause();bgm.currentTime=0;bgmLabel("♪ オープニング曲を流す")}
+window.obiPauseOpening=()=>{if(!bgm.paused)bgmStop()};
 async function onUi(u){
   try{
     if(u==="bgm"){bgmToggle();return}
@@ -2218,6 +2263,7 @@ function toggleSound() {
 function startBGM() {
   const bgm = document.getElementById('bgm-audio');
   if (!soundEnabled || !bgm) return;
+  if (window.obiPauseOpening) window.obiPauseOpening(); // オープニング曲と重ならないように
   bgm.volume = 0.35; // 効果音が聞こえやすいように音量を35%に設定（0.0〜1.0で調整可）
   bgm.play().catch(e => console.log("再生待機中:", e));
 }
@@ -2318,205 +2364,5 @@ document.addEventListener('pointerdown', () => {
   }
 }, { once: true });
 </script>
-<!-- ① 沖縄リアル連動情報（折りたたみ＆未読バッジ・読み上げ配慮版） -->
-<style>
-  #real-link-drawer {
-    max-width: 680px;
-    margin: 10px auto;
-    border-radius: 12px;
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #38bdf8;
-    font-family: sans-serif;
-    overflow: hidden;
-  }
-  #real-link-header {
-    width: 100%;
-    padding: 10px 14px;
-    background: #1e293b;
-    color: #f8fafc;
-    border: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-  }
-  .rl-badge {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: bold;
-    background: #475559;
-    color: #fff;
-  }
-  .rl-badge.is-new { background: #0284c7; }
-  .rl-badge.is-hidden {
-    background: #ea580c;
-    animation: rlPulse 1.4s infinite;
-  }
-  @keyframes rlPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7); }
-    50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(234, 88, 12, 0); }
-  }
-  #real-link-body {
-    padding: 12px 14px;
-    font-size: 13px;
-    line-height: 1.6;
-    border-top: 1px solid #334155;
-  }
-  #real-link-body[hidden] { display: none; }
-</style>
 
-<div id="real-link-drawer">
-  <button type="button" id="real-link-header" aria-expanded="false" aria-controls="real-link-body">
-    <span aria-hidden="true">🌴 沖縄リアル連動情報</span>
-    <span id="real-link-badge" class="rl-badge" role="status" aria-live="polite">準備中</span>
-  </button>
-  <div id="real-link-body" hidden>
-    <ul id="real-link-list" style="margin:0; padding-left:18px;"></ul>
-  </div>
-</div>
-
-<script>
-// === ① 沖縄リアル連動情報 折りたたみ＆既読管理 ===
-(async function initRealLinkDrawer() {
-  const STORAGE_KEY = 'okinawa_read_news_ids_v1';
-  const headerBtn = document.getElementById('real-link-header');
-  const bodyEl = document.getElementById('real-link-body');
-  const badgeEl = document.getElementById('real-link-badge');
-  const listEl = document.getElementById('real-link-list');
-
-  let approvedNews = [];
-  let activeHiddenEvents = [];
-  let hiddenReadThisSession = false;
-
-  function getReadIds() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
-  }
-  function saveReadIds(ids) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch {}
-  }
-
-  function updateBadge() {
-    const totalCount = approvedNews.length + activeHiddenEvents.length;
-    if (totalCount === 0) {
-      badgeEl.textContent = '準備中';
-      badgeEl.className = 'rl-badge';
-      return;
-    }
-    if (activeHiddenEvents.length > 0 && !hiddenReadThisSession) {
-      badgeEl.textContent = '🔔 隠しイベント発見!';
-      badgeEl.className = 'rl-badge is-hidden';
-      return;
-    }
-    const readIds = new Set(getReadIds());
-    const unreadNews = approvedNews.filter(n => !readIds.has(n.id));
-    if (unreadNews.length > 0) {
-      badgeEl.textContent = `NEW ${unreadNews.length}`;
-      badgeEl.className = 'rl-badge is-new';
-      return;
-    }
-    badgeEl.textContent = `全${totalCount}件`;
-    badgeEl.className = 'rl-badge';
-  }
-
-  function renderList() {
-    const itemsHtml = [];
-    activeHiddenEvents.forEach(ev => {
-      itemsHtml.push(`<li style="color:#fdba74;"><strong>[隠しイベント] ${ev.title}</strong>：${ev.summary || ''}</li>`);
-    });
-    approvedNews.forEach(n => {
-      const linkHtml = n.source_url ? ` <a href="${n.source_url}" target="_blank" rel="noopener" style="color:#38bdf8;">詳細</a>` : '';
-      itemsHtml.push(`<li><strong>${n.title}</strong>（${n.date || ''}）${linkHtml}</li>`);
-    });
-    listEl.innerHTML = itemsHtml.length > 0 ? itemsHtml.join('') : '<li>現在公開中の情報はありません。</li>';
-  }
-
-  headerBtn.addEventListener('click', () => {
-    const isHidden = bodyEl.hasAttribute('hidden');
-    if (isHidden) {
-      bodyEl.removeAttribute('hidden');
-      headerBtn.setAttribute('aria-expanded', 'true');
-      const merged = Array.from(new Set([...getReadIds(), ...approvedNews.map(n => n.id)]));
-      saveReadIds(merged);
-      if (activeHiddenEvents.length > 0) hiddenReadThisSession = true;
-      updateBadge();
-    } else {
-      bodyEl.setAttribute('hidden', '');
-      headerBtn.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  window.triggerOkinawaHiddenEvent = function(eventObj) {
-    if (!eventObj || !eventObj.title) return;
-    activeHiddenEvents.push(eventObj);
-    hiddenReadThisSession = false;
-    renderList();
-    updateBadge();
-  };
-
-  try {
-    const res = await fetch('okinawa_real_link.json?t=' + Date.now());
-    if (res.ok) {
-      const data = await res.json();
-      approvedNews = (data.news || []).filter(item => item.status === 'approved');
-      activeHiddenEvents = (data.hidden_events || []).filter(ev => ev.active === true);
-    }
-  } catch (e) {}
-  renderList();
-  updateBadge();
-})();
-
-// === ② シーン別サウンドマネージャー（BGM・オープニング曲の重なり防止） ===
-window.SoundManager = (function() {
-  let currentAudio = null;
-  let currentTrackName = '';
-
-  function playTrack(src, { loop = true, volume = 0.35 } = {}) {
-    if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
-    if (currentAudio && currentTrackName === src && !currentAudio.paused) return;
-    stopAllTracks();
-    const audio = new Audio(src);
-    audio.loop = loop;
-    audio.volume = volume;
-    audio.play().catch(() => {});
-    currentAudio = audio;
-    currentTrackName = src;
-  }
-
-  function stopAllTracks() {
-    document.querySelectorAll('audio').forEach(el => {
-      el.pause();
-      el.currentTime = 0;
-    });
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-      currentAudio = null;
-      currentTrackName = '';
-    }
-  }
-
-  return {
-    playBGM: () => playTrack('bgm.mp3', { loop: true, volume: 0.35 }),
-    playOpening: () => playTrack('opening.mp3', { loop: false, volume: 0.45 }),
-    playScene: (fileName, loop = true) => playTrack(fileName, { loop, volume: 0.35 }),
-    stopAll: stopAllTracks
-  };
-})();
-
-function startBGM() { window.SoundManager.playBGM(); }
-function stopBGM() { window.SoundManager.stopAll(); }
-
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('button, a');
-  if (!btn) return;
-  if (btn.textContent && btn.textContent.includes('オープニング')) {
-    e.stopPropagation();
-    window.SoundManager.playOpening();
-  }
-}, true);
-</script>
 </body></html>
