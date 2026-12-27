@@ -13,6 +13,31 @@ host = "news." + "google.com"
 path = "/rss/search?q="
 RSS_URLS = ["https://" + host + path + query + "&hl=ja&gl=JP&ceid=JP:ja"]
 
+# 半自動：見出しのキーワードから仮の経済予測指数（-2〜+2）と分野を自動判定
+def estimate_forecast(title):
+    plus_words = ["増加", "過去最高", "最多", "開業", "オープン", "好調", "誘致", "拡大", "増便", "回復", "支援", "公開"]
+    minus_words = ["減少", "台風", "物価高", "人手不足", "値上げ", "中止", "低迷", "赤字", "懸念", "警戒"]
+
+    score = 0
+    for w in plus_words:
+        if w in title:
+            score += 1
+    for w in minus_words:
+        if w in title:
+            score -= 1
+    score = max(-2, min(2, score))
+
+    if any(k in title for k in ["観光", "ホテル", "航空", "便", "インバウンド", "リゾート", "入域"]):
+        sector = "観光・リゾート"
+    elif any(k in title for k in ["農業", "漁業", "マンゴー", "黒糖", "泡盛", "食品", "そば"]):
+        sector = "農水・特産"
+    elif any(k in title for k in ["IT", "DX", "企業", "投資", "雇用", "開発"]):
+        sector = "IT・都市開発"
+    else:
+        sector = "沖縄経済全般"
+
+    return score, sector
+
 def load_json():
     if os.path.exists(JSON_PATH):
         with open(JSON_PATH, "r", encoding="utf-8") as f:
@@ -36,16 +61,20 @@ def fetch_rss_items(url, limit=5):
         root = ET.fromstring(xml_data)
         for item in root.findall(".//item")[:limit]:
             title = item.findtext("title") or ""
+            clean_title = title.split(" - ")[0]
             link = item.findtext("link") or ""
             pub_date = item.findtext("pubDate") or ""
             source_el = item.find("source")
             source_name = source_el.text if source_el is not None else "RSS配信"
 
+            score, sector = estimate_forecast(clean_title)
             item_id = "auto-" + hashlib.md5(link.encode("utf-8")).hexdigest()[:8]
             items.append({
                 "id": item_id,
-                "title": title.split(" - ")[0],
+                "title": clean_title,
                 "status": "draft",
+                "forecast_index": score,
+                "forecast_sector": sector,
                 "summary": f"{pub_date[:16]} 配信の沖縄関連トピックです。",
                 "date": datetime.now().strftime("%Y-%m-%d"),
                 "region_label": "沖縄県内",
@@ -71,7 +100,7 @@ def main():
     data["updated_at"] = datetime.now().strftime("%Y-%m-%d")
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"完了: {added}件の新規ニュースを draft として追加しました。")
+    print(f"完了: {added}件の新規ニュースを半自動指数つきで追加しました。")
 
 if __name__ == "__main__":
     main()
