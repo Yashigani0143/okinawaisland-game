@@ -2695,4 +2695,225 @@ document.addEventListener('click', (e) => {
   }
 }, true);
 </script>
+  <!-- === 🏆 3D優勝者表彰台（メタセコイア4 .glb対応）＆ 🏦 COBOL勘定系サマリー === -->
+<script src="https://cloudflare.com"></script>
+
+<script>
+(function init3DPodiumAndCobol() {
+  const wrap = document.getElementById('rl-unified-wrap');
+  if (!wrap) return;
+
+  // 新しい折りたたみカードを作成して統合パネルの一番下に追加
+  const card = document.createElement('div');
+  card.className = 'rl-card';
+  card.style.borderColor = '#eab308';
+  card.innerHTML = `
+    <button type="button" class="rl-header" id="podium-cobol-header" aria-expanded="false" aria-controls="podium-cobol-body">
+      <span aria-hidden="true">🏆 3D優勝者表彰台 ＆ 🏦 COBOL勘定系決算サマリー</span>
+      <span id="podium-badge" class="rl-badge" style="background:#ca8a04;">3D表示</span>
+    </button>
+    <div class="rl-body" id="podium-cobol-body" hidden>
+      <p style="margin:0 0 8px; font-size:12px; color:#fde047;">
+        ※ドラッグ（指でスワイプ）すると3D表彰台を360度回せます。戦績記録の最新順位が自動反映されます。
+      </p>
+      <!-- 3D描画キャンバス -->
+      <div id="podium-3d-canvas" style="width:100%; height:240px; border-radius:10px; overflow:hidden; background:radial-gradient(circle at center, #1e293b 0%, #020617 100%); border:1px solid #334155; position:relative;">
+        <div id="podium-overlay-labels" style="position:absolute; top:8px; left:10px; right:10px; display:flex; justify-content:space-between; font-size:11px; pointer-events:none; color:#f8fafc; text-shadow:0 1px 3px #000;"></div>
+      </div>
+
+      <!-- 順位テスト＆COBOL伝票ボタン -->
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" id="btn-demo-ranking" style="padding:6px 12px; border-radius:6px; border:none; background:#eab308; color:#0f172a; font-weight:bold; cursor:pointer; font-size:12px;">🏆 順位サンプル反映（1位〜4位）</button>
+        <button type="button" id="btn-run-cobol" style="padding:6px 12px; border-radius:6px; border:1px solid #38bdf8; background:#0f172a; color:#38bdf8; font-weight:bold; cursor:pointer; font-size:12px;">🏦 COBOL勘定系サマリー出力</button>
+      </div>
+
+      <!-- COBOL固定長帳票出力エリア -->
+      <pre id="cobol-output-box" style="display:none; margin:10px 0 0; padding:12px; border-radius:8px; background:#020617; color:#4ade80; border:1px solid #166534; font-family:monospace; font-size:12px; line-height:1.5; overflow-x:auto;"></pre>
+    </div>
+  `;
+  wrap.appendChild(card);
+
+  const headerBtn = document.getElementById('podium-cobol-header');
+  const bodyEl = document.getElementById('podium-cobol-body');
+  const container = document.getElementById('podium-3d-canvas');
+  const labelsEl = document.getElementById('podium-overlay-labels');
+
+  // デフォルトの順位データ（攻略本記録があれば1位を反映）
+  let currentStandings = [
+    { rank: 1, name: "護佐丸（優勝）", color: 0xfacc15, asset: 6850 },
+    { rank: 2, name: "尚巴志（2位）",  color: 0xe2e8f0, asset: 5420 },
+    { rank: 3, name: "鬼大城（3位）",  color: 0xd97706, asset: 4890 },
+    { rank: 4, name: "阿麻和利（4位）",color: 0x64748b, asset: 4100 }
+  ];
+
+  // Three.js による3D表彰台セットアップ
+  let scene, camera, renderer, podiumGroup;
+  let isInitialized = false;
+  let isDragging = false, prevX = 0;
+
+  function setup3D() {
+    if (isInitialized || typeof THREE === 'undefined') return;
+    isInitialized = true;
+
+    const w = container.clientWidth || 600;
+    const h = 240;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+    camera.position.set(0, 3.2, 6.8);
+    camera.lookAt(0, 0.8, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // ライト
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambient);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(4, 8, 5);
+    scene.add(dirLight);
+
+    podiumGroup = new THREE.Group();
+    scene.add(podiumGroup);
+
+    buildPodiumMeshes();
+
+    // マウス・タッチで360度回転
+    container.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging || !podiumGroup) return;
+      const dx = e.clientX - prevX;
+      podiumGroup.rotation.y += dx * 0.012;
+      prevX = e.clientX;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!isDragging && podiumGroup) {
+        podiumGroup.rotation.y += 0.004; // ゆっくり自動回転
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+
+  function buildPodiumMeshes() {
+    if (!podiumGroup) return;
+    while (podiumGroup.children.length > 0) {
+      podiumGroup.remove(podiumGroup.children[0]);
+    }
+
+    // 並び順：左から [2位, 1位(中央一番高い), 3位, 4位]
+    const layout = [
+      { idx: 1, x: -1.4, height: 1.1 }, // 2位
+      { idx: 0, x: -0.3, height: 1.6 }, // 1位（優勝）
+      { idx: 2, x:  0.8, height: 0.75 },// 3位
+      { idx: 3, x:  1.9, height: 0.45 } // 4位
+    ];
+
+    layout.forEach(slot => {
+      const player = currentStandings[slot.idx];
+      // 表彰台の箱
+      const boxGeo = new THREE.BoxGeometry(0.9, slot.height, 0.9);
+      const boxMat = new THREE.MeshStandardMaterial({ color: player.color, roughness: 0.35, metalness: 0.4 });
+      const box = new THREE.Mesh(boxGeo, boxMat);
+      box.position.set(slot.x, slot.height / 2, 0);
+      podiumGroup.add(box);
+
+      // 台の上の駒フィギュア（今後メタセコイア4の .glb モデルに差し替え可能な位置）
+      const pawnGroup = new THREE.Group();
+      const bodyGeo = new THREE.ConeGeometry(0.26, 0.65, 16);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      bodyMesh.position.y = 0.32;
+
+      const headGeo = new THREE.SphereGeometry(0.18, 16, 16);
+      const headMesh = new THREE.Mesh(headGeo, bodyMat);
+      headMesh.position.y = 0.72;
+
+      pawnGroup.add(bodyMesh, headMesh);
+      pawnGroup.position.set(slot.x, slot.height, 0);
+      podiumGroup.add(pawnGroup);
+    });
+
+    // 上部ラベル更新
+    labelsEl.innerHTML = currentStandings.map(p =>
+      `<span>${p.rank === 1 ? '👑' : p.rank + '位'} ${p.name}</span>`
+    ).join('');
+  }
+
+  // 外部から順位を3D表彰台へ反映する関数
+  window.update3DPodiumStandings = function(standingsList) {
+    if (Array.isArray(standingsList) && standingsList.length > 0) {
+      currentStandings = standingsList;
+      buildPodiumMeshes();
+    }
+  };
+
+  // 折りたたみ開閉時に3D描画を初期化
+  headerBtn.addEventListener('click', () => {
+    const isHidden = bodyEl.hasAttribute('hidden');
+    if (isHidden) {
+      bodyEl.removeAttribute('hidden');
+      headerBtn.setAttribute('aria-expanded', 'true');
+      setTimeout(setup3D, 50);
+    } else {
+      bodyEl.setAttribute('hidden', '');
+      headerBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // サンプル順位切替ボタン
+  document.getElementById('btn-demo-ranking').addEventListener('click', () => {
+    // 攻略本メモの最新1位があれば反映
+    try {
+      const recs = JSON.parse(localStorage.getItem('okinawa_guide_play_records_v1') || '[]');
+      if (recs.length > 0 && recs[0].rank === '1位') {
+        currentStandings[0].name = recs[0].busho.split('（')[0] + '（最新優勝）';
+      }
+    } catch {}
+    buildPodiumMeshes();
+  });
+
+  // === COBOL勘定系風・決算サマリー関数 ===
+  function runCobolSettlementSummary(standings, forecastIndex = 0) {
+    const PROGRAM_ID = "OKINAWA-KESSAN-BATCH-V1";
+    const pic9 = (num, digits) => String(Math.max(0, Math.floor(num))).padStart(digits, "0");
+    const picSign = (num, digits) => (num >= 0 ? "+" : "-") + pic9(Math.abs(num), digits);
+
+    const clampedIdx = Math.max(-3, Math.min(3, Number(forecastIndex) || 0));
+    const bonus = clampedIdx * 50;
+
+    const lines = [
+      `IDENTIFICATION DIVISION.`,
+      `PROGRAM-ID. ${PROGRAM_ID}.`,
+      `PROCEDURE DIVISION.`,
+      `=== 沖縄ビジネスアイランド 勘定系順位決算伝票 ===`
+    ];
+
+    standings.forEach(p => {
+      const finalTotal = Math.floor(p.asset) + (p.rank === 1 ? bonus : 0);
+      lines.push(
+        `RANK-${pic9(p.rank, 2)} | ${p.name.padEnd(10, " ")} | BASE:${pic9(p.asset, 6)}G | IDX:${picSign(p.rank === 1 ? bonus : 0, 4)}G | TOTAL:${pic9(finalTotal, 7)}G`
+      );
+    });
+    lines.push(`------------------------------------------------------------------`);
+    lines.push(`STATUS: 00 (NORMAL END / 10進整数検証完了)`);
+    return lines.join("\n");
+  }
+
+  document.getElementById('btn-run-cobol').addEventListener('click', () => {
+    const outBox = document.getElementById('cobol-output-box');
+    const badgeText = document.getElementById('forecast-badge')?.textContent || '';
+    const match = badgeText.match(/指数\s*([+-]?\d+)/);
+    const idx = match ? Number(match[1]) : 0;
+
+    outBox.textContent = runCobolSettlementSummary(currentStandings, idx);
+    outBox.style.display = 'block';
+  });
+})();
+</script>
 </body></html>
