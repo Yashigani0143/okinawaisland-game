@@ -1,8 +1,32 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-cbdbf4b7",
+      "title": "那覇空港は年末年始を沖縄で過ごす観光客と帰省客で混雑",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "観光・リゾート",
+      "summary": "Tue, 29 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-29",
+      "region_label": "沖縄県内",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9uOEVnTDUwQzZtbV9zY0kzNUpkVlA4NTV0VW9HdnVrOFFkSFJHUDNFVTlOLVlHNzNqRmFjbmhpaWhTMWh4NjE4bkNtSFFUQQ?oc=5"
+    },
+    {
+      "id": "auto-153c2919",
+      "title": "沖縄の観光客、12～2月のOCVB予測は？ 前年比で増加見込み",
+      "status": "draft",
+      "forecast_index": 1,
+      "forecast_sector": "観光・リゾート",
+      "summary": "Mon, 28 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-29",
+      "region_label": "沖縄県内",
+      "source_name": "琉球新報デジタル",
+      "source_url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5lbnUxTzh3YmRHdmRNaXZHYU5tLUJLazNueE5Va1Z4ZHlxUzIydmt5MjhCd0hHOXMwYlh4S0M5RFp3OXJYa1M2NGw5RkpuSHVHNktsR1paVFFlcHRqeDNmcnVR?oc=5"
+    },
     {
       "id": "auto-52a1d68d",
       "title": "11月の沖縄観光客 過去最多の90万人 首里城公開など影響 (琉球新報)",
