@@ -1,8 +1,56 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-951d6e97",
+      "title": "ジャングリア沖縄で年末年始イベント エイサー演舞や花火も",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "沖縄経済全般",
+      "summary": "Tue, 29 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-30",
+      "region_label": "沖縄県内",
+      "source_name": "やんばる経済新聞",
+      "source_url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9kVEx5UjZyS2RiczVWeExjMFVRVnREQXJ5aHMyM3JHNlA2OGRRM05ma20zRmdIZ1FXWEdUbEVmbXhEYmk5eFhxczk0LUh3YzVIb3c?oc=5"
+    },
+    {
+      "id": "auto-58ad33ca",
+      "title": "「母の手料理食べたい」 年の瀬・那覇空港 帰省、観光客の笑顔あふれ",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "観光・リゾート",
+      "summary": "Tue, 29 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-30",
+      "region_label": "沖縄県内",
+      "source_name": "47NEWS",
+      "source_url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1CSFZ5cDh6LWdPYy1IMDBmN1dPcm4yOXprNUxZcjlIaFlpdWV2VGc2YXZjc3RJQnhwRHh6eEN3MWNqbzZ3TGZIM2t3dw?oc=5"
+    },
+    {
+      "id": "auto-f3c69c2e",
+      "title": "「母の手料理食べたい」 年の瀬・那覇空港 帰省、観光客の笑顔あふれ（琉球新報）",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "観光・リゾート",
+      "summary": "Tue, 29 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-30",
+      "region_label": "沖縄県内",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAwM3B1UmkwQlFmMERaOEJ1QUs2TmxFcHFOeFMwSlRUeGZtckY4WlRKVHdhNFhORTV1UVBYQXd2bElCaFRXblFHZnFWeTBVUDJuanRNdGtPVXZ6dTVuZXRzSEZVT2c1SElIN1g1cHYtMHZjVVc4WmdDN3NUNXh4Mms?oc=5"
+    },
+    {
+      "id": "auto-3d09e9c3",
+      "title": "物価高 経営に重荷 2026年 県内経済回顧（上）",
+      "status": "draft",
+      "forecast_index": -1,
+      "forecast_sector": "沖縄経済全般",
+      "summary": "Tue, 29 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-30",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBJNzZESlhMeGJKaTJEeXJxcG5oSmMtcHh5VHFKQTV2RjNmRGlNcWtCNEFQTHN3dkRBeEZVLVBtc2UtQU14STdhMTdTY1ZQWkRsT0lUNm9oOEJ5RVpFQWc?oc=5"
+    },
     {
       "id": "auto-cbdbf4b7",
       "title": "那覇空港は年末年始を沖縄で過ごす観光客と帰省客で混雑",
