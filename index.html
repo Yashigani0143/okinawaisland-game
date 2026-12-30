@@ -2823,20 +2823,33 @@ document.addEventListener('click', (e) => {
       box.position.set(slot.x, slot.height / 2, 0);
       podiumGroup.add(box);
 
-      // 台の上の駒フィギュア（今後メタセコイア4の .glb モデルに差し替え可能な位置）
-      const pawnGroup = new THREE.Group();
-      const bodyGeo = new THREE.ConeGeometry(0.26, 0.65, 16);
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
-      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-      bodyMesh.position.y = 0.32;
-
-      const headGeo = new THREE.SphereGeometry(0.18, 16, 16);
-      const headMesh = new THREE.Mesh(headGeo, bodyMat);
-      headMesh.position.y = 0.72;
-
-      pawnGroup.add(bodyMesh, headMesh);
-      pawnGroup.position.set(slot.x, slot.height, 0);
-      podiumGroup.add(pawnGroup);
+      // 1位（優勝）の台にはメタセコイア4で作った自作 trophy.glb を表示
+      if (slot.idx === 0 && typeof THREE.GLTFLoader !== 'undefined') {
+        const loader = new THREE.GLTFLoader();
+        loader.load('trophy.glb?t=' + Date.now(), (gltf) => {
+          const model = gltf.scene;
+          const box3 = new THREE.Box3().setFromObject(model);
+          const size = box3.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 0.95 / maxDim;
+          model.scale.setScalar(scale);
+          const center = box3.getCenter(new THREE.Vector3());
+          model.position.set(slot.x - center.x * scale, slot.height - box3.min.y * scale, -center.z * scale);
+          podiumGroup.add(model);
+        });
+      } else {
+        const pawnGroup = new THREE.Group();
+        const bodyGeo = new THREE.ConeGeometry(0.26, 0.65, 16);
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+        const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+        bodyMesh.position.y = 0.32;
+        const headGeo = new THREE.SphereGeometry(0.18, 16, 16);
+        const headMesh = new THREE.Mesh(headGeo, bodyMat);
+        headMesh.position.y = 0.72;
+        pawnGroup.add(bodyMesh, headMesh);
+        pawnGroup.position.set(slot.x, slot.height, 0);
+        podiumGroup.add(pawnGroup);
+      }
     });
 
     // 上部ラベル更新
