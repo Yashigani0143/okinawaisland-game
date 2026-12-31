@@ -1,8 +1,68 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-71142055",
+      "title": "日本フレスコボール協会（JFBA）、沖縄県及び沖縄観光コンベンションビューローと連携のもと『フレスコボール』と『沖縄県の魅力』を各大会で発信するプロモーションをスタート。",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "観光・リゾート",
+      "summary": "Sat, 26 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-31",
+      "region_label": "沖縄県内",
+      "source_name": "PR TIMES",
+      "source_url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9YTjc3OEtEWl95cEdwWG8wZkU5aTFfMEJWS3lBdFE1SERPa19QZDBLbVlfQUt4UFlmTjdHLURvb1JaU09CZzdqUzdfdnJfU3E5OXFZaDR6bW54aU96TXk5T0E4bDdTb25UWjZ3?oc=5"
+    },
+    {
+      "id": "auto-ba38ba37",
+      "title": "「21世紀ビジョン」改定へ意見募集 沖縄県、安保や経済で大幅見直し 1月6日まで",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "沖縄経済全般",
+      "summary": "Wed, 30 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-31",
+      "region_label": "沖縄県内",
+      "source_name": "47NEWS",
+      "source_url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1nZXhPdGVwbDNMSzg4NkxHd19SeGtaUkptejJ4cng0SHVwVWhjTWhzVjBnR3FaNkV0TWhweFNGYTR1QU1pQ2NkZzJXTQ?oc=5"
+    },
+    {
+      "id": "auto-8ebe5dd4",
+      "title": "起業率は全国トップクラスだが… 43歳の沖縄県新知事・古謝玄太が挑む「企業が育つ仕組み」と地方経済の改革",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "IT・都市開発",
+      "summary": "Wed, 30 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-31",
+      "region_label": "沖縄県内",
+      "source_name": "OTV 沖縄テレビ放送",
+      "source_url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE10YkYwMHZDOTg5Ynh1T09PTjN2M2JZR3lpSkZFcUt0WmZtNVJPYTNha0JsTFhRRU5mRDNVSDdGTkhmSXYzdElTbkVqNG9kRXd0NG9pMFhZdng?oc=5"
+    },
+    {
+      "id": "auto-e287bb7f",
+      "title": "台風相次ぎ農作物被害 2026年 県内経済回顧（下）",
+      "status": "draft",
+      "forecast_index": -1,
+      "forecast_sector": "沖縄経済全般",
+      "summary": "Wed, 30 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-31",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5QQWVNSmtBRnlOd3ZhdXhuVnh0dFpYM1lmZF91dWVpLW43S2U5WWNiX25XM3pxdEpWSGVEenBCeFdIdXFyZl9iMnVWV3hOR3J1VDVRMjh4U09GS1o3WUE?oc=5"
+    },
+    {
+      "id": "auto-e91f3083",
+      "title": "「21世紀ビジョン」改定へ意見募集 沖縄県、安保や経済で大幅見直し 1月6日まで",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "沖縄経済全般",
+      "summary": "Wed, 30 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2026-12-31",
+      "region_label": "沖縄県内",
+      "source_name": "琉球新報デジタル",
+      "source_url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE8ydmFYNWZ6M3BQRDJpc3NVazk5UnFqR05rMWF5MXMwZU12a09qX2JCMHRZdEpqSE1Ha3VPaUdYZUVaNzc5ZHc1SU4tRkZsMF9ORGt1R3RZUjd2YS15WUVRbQ?oc=5"
+    },
     {
       "id": "auto-951d6e97",
       "title": "ジャングリア沖縄で年末年始イベント エイサー演舞や花火も",
