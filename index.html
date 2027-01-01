@@ -2877,4 +2877,157 @@ document.addEventListener('click', (e) => {
   });
 })();
 </script>
+<!-- === SPEECH_BUBBLES_V2 === -->
+<style>
+  #obi-speech-stage { max-width:760px; margin:14px auto; border-radius:16px; background:linear-gradient(135deg,#0f172a 0%,#1e293b 65%,#0c4a6e 100%); border:2px solid #38bdf8; box-shadow:0 8px 24px rgba(2,132,199,0.25); padding:14px 16px; color:#f8fafc; font-family:sans-serif; }
+  .obi-sp-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid rgba(56,189,248,0.3); }
+  .obi-sp-live { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#38bdf8; }
+  .obi-sp-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444; animation:obiBlink 1.2s infinite; }
+  @keyframes obiBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .obi-sp-topic { font-size:11px; background:rgba(15,23,42,0.75); border:1px solid #475559; padding:3px 10px; border-radius:999px; color:#fde047; }
+  .obi-sp-main { display:flex; align-items:flex-start; gap:14px; }
+  .obi-sp-av-wrap { flex-shrink:0; text-align:center; width:74px; }
+  .obi-sp-av { width:66px; height:66px; border-radius:50%; object-fit:cover; border:3px solid #facc15; background:#0f172a; transition:transform 0.2s; }
+  .obi-sp-av.pop { transform:scale(1.08); }
+  .obi-sp-name { font-size:12px; font-weight:800; margin-top:4px; color:#fde047; }
+  .obi-sp-role { font-size:10px; color:#93c5fd; }
+  .obi-sp-bubble { position:relative; flex:1; background:#fff; color:#0f172a; border-radius:14px; padding:12px 15px; min-height:74px; box-shadow:0 4px 12px rgba(0,0,0,0.25); }
+  .obi-sp-bubble::before { content:""; position:absolute; left:-10px; top:22px; border-width:8px 10px 8px 0; border-style:solid; border-color:transparent #fff transparent transparent; }
+  .obi-sp-text { margin:0; font-size:13.5px; font-weight:600; line-height:1.6; }
+  .obi-sp-hint { margin:6px 0 0; font-size:11px; color:#0284c7; font-weight:bold; }
+  .obi-sp-foot { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px dashed rgba(148,163,184,0.3); gap:6px; flex-wrap:wrap; }
+  .obi-sp-btns { display:flex; gap:6px; flex-wrap:wrap; }
+  .obi-sp-btn { display:flex; align-items:center; gap:5px; background:rgba(30,41,59,0.9); border:1px solid #475559; color:#e2e8f0; border-radius:999px; padding:4px 10px 4px 4px; font-size:11px; font-weight:bold; cursor:pointer; }
+  .obi-sp-btn.active { background:#0284c7; border-color:#fde047; color:#fff; }
+  .obi-sp-next { background:transparent; border:1px solid #38bdf8; color:#38bdf8; border-radius:8px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer; }
+</style>
+<div id="obi-speech-stage" aria-live="polite">
+  <div class="obi-sp-top">
+    <span class="obi-sp-live"><span class="obi-sp-dot"></span> SPEECH BUBBLES 武将たちのネタ予報</span>
+    <span class="obi-sp-topic" id="obi-sp-topic">📡 沖縄経済トレンド読み込み中...</span>
+  </div>
+  <div class="obi-sp-main">
+    <div class="obi-sp-av-wrap">
+      <img id="obi-sp-img" class="obi-sp-av" src="images/gosamaru.webp" alt="武将">
+      <div id="obi-sp-name" class="obi-sp-name">護佐丸</div>
+      <div id="obi-sp-role" class="obi-sp-role">安定・開発型</div>
+    </div>
+    <div class="obi-sp-bubble">
+      <p id="obi-sp-text" class="obi-sp-text"></p>
+      <p id="obi-sp-hint" class="obi-sp-hint"></p>
+    </div>
+  </div>
+  <div class="obi-sp-foot">
+    <div class="obi-sp-btns" id="obi-sp-btns"></div>
+    <button type="button" id="obi-sp-next" class="obi-sp-next">次の予想 ▶</button>
+  </div>
+</div>
+<script>
+(async function() {
+  const stage = document.getElementById('obi-speech-stage');
+  if (!stage) return;
+  for (const el of document.querySelectorAll('h1,h2,h3,p,div,span')) {
+    if (el.id !== 'obi-speech-stage' && !el.closest('#obi-speech-stage') && el.children.length <= 3) {
+      const t = el.textContent || '';
+      if (t.includes('SPEECH BUBBLES') && t.includes('ネタ予報')) {
+        el.parentNode.insertBefore(stage, el.nextSibling);
+        el.style.display = 'none';
+        break;
+      }
+    }
+  }
+  const HEROES = [
+    { id:'gosamaru', name:'護佐丸', role:'安定・開発型', img:'images/gosamaru.webp', color:'#38bdf8', hint:'💡 戦略ヒント：開発費割引を活かし、まずは1店舗をLv3へ育てよう！' },
+    { id:'shouhashi', name:'尚巴志', role:'スピード出店型', img:'images/shouhashi.webp', color:'#facc15', hint:'💡 戦略ヒント：購入費-10%の特技で、序盤に9店舗制覇を狙え！' },
+    { id:'unigusuku', name:'鬼大城', role:'攻めの通行料型', img:'images/unigusuku.webp', color:'#f87171', hint:'💡 戦略ヒント：中部の要所＋10株筆頭株主で通行料を二重取り！' },
+    { id:'amawari', name:'阿麻和利', role:'逆転イベント型', img:'images/amawari.webp', color:'#c084fc', hint:'💡 戦略ヒント：好況の波にイベント（450G）を合わせて大逆転！' }
+  ];
+  let news = [], totalIdx = 0;
+  try {
+    const res = await fetch('okinawa_real_link.json?t=' + Date.now());
+    if (res.ok) {
+      const d = await res.json();
+      news = (d.news || []).filter(n => n.status === 'approved');
+      totalIdx = news.reduce((s, n) => s + (Number(n.forecast_index) || 0), 0);
+    }
+  } catch (e) {}
+  const topicEl = document.getElementById('obi-sp-topic');
+  if (news.length > 0) {
+    const sign = totalIdx > 0 ? '+' : '';
+    const w = totalIdx >= 2 ? '☀️快晴' : totalIdx <= -2 ? '⛈️警戒' : '🌤️穏やか';
+    topicEl.textContent = `📡 連動：『${news[0].title.slice(0, 20)}…』（予測 ${sign}${totalIdx} ${w}）`;
+  } else {
+    topicEl.textContent = '📡 沖縄経済トレンド：為替と観光需要の波を読み解け！';
+  }
+  function getLine(i) {
+    const h = HEROES[i];
+    if (news.length > 0) {
+      const n = news[i % news.length];
+      const idx = Number(n.forecast_index) || 0;
+      const t = `『${n.title}』`;
+      if (h.id === 'gosamaru') return idx >= 0 ? `${t}の報せが届いたな。景気が上向く今こそ、店舗を着実にLv3へ開発して盤石の基盤を築こう！` : `${t}か…少し慎重になるべき局面だな。手元資金と開発で守りを固めるのが得策だ。`;
+      if (h.id === 'shouhashi') return idx >= 0 ? `聞いたか！${t}だと！人の流れが加速する前に、余の購入費割引で沖縄各地へ一気に店を広げるぞ！` : `${t}という報せが出ているが、ピンチこそ好機！安い土地を押さえて店舗数を稼ぐのだ！`;
+      if (h.id === 'unigusuku') return idx >= 0 ? `ハッ！${t}で島が賑わうなら最高だな！中部の要所に店を構え、通行料をガッポリ頂くとしよう！` : `ほう、${t}か。相場が荒れるときほど、10株集めて筆頭株主の通行料配当を握る者が最後に笑うぜ！`;
+      return idx >= 0 ? `ふふっ、${t}とは面白い風向きだ。この好況の波にイベント開催をぶつけて、一気の逆転劇を見せてやろう！` : `${t}の報せか…だが風は必ず変わる。今は現金を蓄え、逆転の瞬間にすべてを懸けるぞ！`;
+    }
+    return [
+      '首里城を通るたびにもらえる300Gは大きな資金源だ。開発コストの安さを活かして堅実に資産を伸ばそう！',
+      '沖縄全土に店を並べるならスピードが命！同じ地域に店舗を揃えて地域シナジーのボーナスを狙うぞ！',
+      'ライバルの独走にはヤシガニの襲撃が待っているぜ！俺は通行料と株配当で真っ向からねじ伏せるのみ！',
+      '旧暦の祈りの日には7人の祖霊が力を貸してくれる。当番日の術を使いこなせば劣勢もひっくり返せるさ！'
+    ][i];
+  }
+  function beep() {
+    try {
+      if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(600, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.04, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.09);
+    } catch (e) {}
+  }
+  let cur = 0, tTimer = null, aTimer = null;
+  const btnsWrap = document.getElementById('obi-sp-btns');
+  HEROES.forEach((h, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'obi-sp-btn' + (i === 0 ? ' active' : '');
+    const ic = document.createElement('img');
+    ic.src = h.img; ic.alt = h.name;
+    ic.style.cssText = 'width:24px;height:24px;border-radius:50%;object-fit:cover;';
+    const sp = document.createElement('span');
+    sp.textContent = h.name;
+    b.append(ic, sp);
+    b.onclick = () => { beep(); show(i, true); };
+    btnsWrap.appendChild(b);
+  });
+  function show(idx, manual) {
+    cur = idx % HEROES.length;
+    const h = HEROES[cur];
+    const img = document.getElementById('obi-sp-img');
+    img.src = h.img; img.style.borderColor = h.color;
+    img.classList.remove('pop'); void img.offsetWidth; img.classList.add('pop');
+    document.getElementById('obi-sp-name').textContent = h.name;
+    document.getElementById('obi-sp-name').style.color = h.color;
+    document.getElementById('obi-sp-role').textContent = h.role;
+    document.getElementById('obi-sp-hint').textContent = h.hint;
+    Array.from(btnsWrap.children).forEach((b, i) => b.classList.toggle('active', i === cur));
+    if (tTimer) clearInterval(tTimer);
+    const full = getLine(cur), txt = document.getElementById('obi-sp-text');
+    txt.textContent = '';
+    let p = 0;
+    tTimer = setInterval(() => {
+      p += 2; txt.textContent = full.slice(0, p);
+      if (p >= full.length) clearInterval(tTimer);
+    }, 28);
+    if (manual) { clearInterval(aTimer); aTimer = setInterval(() => show(cur + 1, false), 6500); }
+  }
+  document.getElementById('obi-sp-next').onclick = () => { beep(); show(cur + 1, true); };
+  show(0, false);
+  aTimer = setInterval(() => show(cur + 1, false), 6500);
+})();
+</script>
 </body></html>
