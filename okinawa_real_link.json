@@ -1,8 +1,68 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "source": "沖縄ビジネスアイランド運営",
   "news": [
+    {
+      "id": "auto-936897e0",
+      "title": "【2026年8月まとめ】台風接近や大雨が相次ぐ。大規模風水害への備えのポイントは？",
+      "status": "draft",
+      "forecast_index": -3,
+      "forecast_sector": "気象・台風警戒",
+      "summary": "Thu, 24 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2027-01-02",
+      "region_label": "沖縄県内",
+      "source_name": "株式会社レスキューナウ",
+      "source_url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1Ta2xjcFNhZ3hXX3RJRkc0dFV4QUhBWGJ1RDZsbm81aTZZcEhuWXVSNVNXblhCNkVKNVVaczdzMGxVWDlxNVp2TEIxeHN5a2hqY3RvemdYVUlMRkpJSUE2cDdBOF8yY0FHRFdHUS13?oc=5"
+    },
+    {
+      "id": "auto-3893fca6",
+      "title": "福島県気象防災速報（短時間大雪）（第１報）＝福島地方気象台発表（２日９時５８分） ：気象防災速報",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "気象・台風警戒",
+      "summary": "Sat, 02 Jan 2027 配信の沖縄関連トピックです。",
+      "date": "2027-01-02",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1wOC1WbW5OcG9tdHZqUi1NUnFDS2kzX21wbmlrLTBCdTJIbDV3ZjBwT1JES2dPMWJFdng1ZEVCMTJqQTdkaFg1Z2FHVDdGdkZYcVQzcUdiNUJMQXBuN1E?oc=5"
+    },
+    {
+      "id": "auto-786ddc68",
+      "title": "2027年01月10日午前06時55分",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "気象・防災",
+      "summary": "Fri, 01 Jan 2027 配信の沖縄関連トピックです。",
+      "date": "2027-01-02",
+      "region_label": "沖縄県内",
+      "source_name": "NHK ONE",
+      "source_url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE0zcS1IemxmdWlyZTMxZVU0SGtWempKc3dpSl84WEpuVTVsUGM2MkhsZVdjeWJGN19jd3dqOXNjRWtfdHFUdmNJVTlFNXVhZm1reDhybFAtWEl2cXJkLW1DbmdmajYtbEdwUElMWlB3?oc=5"
+    },
+    {
+      "id": "auto-7807f2e2",
+      "title": "衰退する沖縄農業 産出額も農家規模も縮小 亜熱帯の強み生かす注目の作物は 産業創出へ広がる取り組み",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "農水・特産",
+      "summary": "Thu, 31 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2027-01-02",
+      "region_label": "沖縄県内",
+      "source_name": "沖縄タイムス社",
+      "source_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBMd0ZrbF9sd1hheFhnNzR4Yk1yU1hUa1Baamp0QzJRaDJ5TmJZSHN1TWV6Mk1kZnAtYWVpbjdiZ2szS1M3V044SnN2bkhxSmVKczNLY2Z4b1BSSFI2aUE?oc=5"
+    },
+    {
+      "id": "auto-1bf3eeba",
+      "title": "【沖縄在住・美容ジャーナリストの「沖縄美トリート」リスト】「琉球ホテル＆リゾート 名城ビーチ」（美的.com）",
+      "status": "draft",
+      "forecast_index": 0,
+      "forecast_sector": "観光・リゾート",
+      "summary": "Wed, 30 Dec 2026 配信の沖縄関連トピックです。",
+      "date": "2027-01-02",
+      "region_label": "沖縄県内",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5PUXZFWnVobWhZNTd6eXQ2VUQydHdFTTA3TF9IMFM5WWVVcng0LVJlVDI4ZnhOQW52V1VhT01Jd2J2M05FY3NWYTU5WWNNX3p2XzJaWld1MDB6WWhBb3M0elEtVzVzbHQwOElWU1NZbXV3Um1qc2dZem15VlRqZjA?oc=5"
+    },
     {
       "id": "auto-6e351686",
       "title": "【2027年の沖縄観光】 最高の伸び！客も宿も、過去最多へ",
