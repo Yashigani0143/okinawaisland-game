@@ -2877,6 +2877,7 @@ document.addEventListener('click', (e) => {
   });
 })();
 </script>
+
 <!-- === SPEECH_BUBBLES_V2 === -->
 <style>
   #obi-speech-stage { max-width:760px; margin:14px auto; border-radius:16px; background:linear-gradient(135deg,#0f172a 0%,#1e293b 65%,#0c4a6e 100%); border:2px solid #38bdf8; box-shadow:0 8px 24px rgba(2,132,199,0.25); padding:14px 16px; color:#f8fafc; font-family:sans-serif; }
@@ -2936,12 +2937,13 @@ document.addEventListener('click', (e) => {
       }
     }
   }
-  const HEROES = [
-    { id:'gosamaru', name:'護佐丸', role:'安定・開発型', img:'images/gosamaru.webp', color:'#38bdf8', hint:'💡 戦略ヒント：開発費割引を活かし、まずは1店舗をLv3へ育てよう！' },
-    { id:'shouhashi', name:'尚巴志', role:'スピード出店型', img:'images/shouhashi.webp', color:'#facc15', hint:'💡 戦略ヒント：購入費-10%の特技で、序盤に9店舗制覇を狙え！' },
-    { id:'unigusuku', name:'鬼大城', role:'攻めの通行料型', img:'images/unigusuku.webp', color:'#f87171', hint:'💡 戦略ヒント：中部の要所＋10株筆頭株主で通行料を二重取り！' },
-    { id:'amawari', name:'阿麻和利', role:'逆転イベント型', img:'images/amawari.webp', color:'#c084fc', hint:'💡 戦略ヒント：好況の波にイベント（450G）を合わせて大逆転！' }
-  ];
+  const IDS = ['gosamaru', 'shouhashi', 'unigusuku', 'amawari'];
+  const IMGS = { gosamaru:'images/gosamaru.webp', shouhashi:'images/shouhashi.webp', unigusuku:'images/unigusuku.webp', amawari:'images/amawari.webp' };
+  let dict = {};
+  try {
+    const r = await fetch('heroes_dialogues.json?t=' + Date.now());
+    if (r.ok) dict = (await r.json()).heroes || {};
+  } catch (e) {}
   let news = [], totalIdx = 0;
   try {
     const res = await fetch('okinawa_real_link.json?t=' + Date.now());
@@ -2959,23 +2961,20 @@ document.addEventListener('click', (e) => {
   } else {
     topicEl.textContent = '📡 沖縄経済トレンド：為替と観光需要の波を読み解け！';
   }
-  function getLine(i) {
-    const h = HEROES[i];
+  function getHero(id) {
+    return dict[id] || { name:id, role:'沖縄英傑', color:'#38bdf8', hint:'💡 店舗と株のバランスを見極めよう！', default_lines:['今日も沖縄の風を読んで勝負だ！'] };
+  }
+  function pickLine(id, idxInOrder) {
+    const h = getHero(id);
     if (news.length > 0) {
-      const n = news[i % news.length];
-      const idx = Number(n.forecast_index) || 0;
-      const t = `『${n.title}』`;
-      if (h.id === 'gosamaru') return idx >= 0 ? `${t}の報せが届いたな。景気が上向く今こそ、店舗を着実にLv3へ開発して盤石の基盤を築こう！` : `${t}か…少し慎重になるべき局面だな。手元資金と開発で守りを固めるのが得策だ。`;
-      if (h.id === 'shouhashi') return idx >= 0 ? `聞いたか！${t}だと！人の流れが加速する前に、余の購入費割引で沖縄各地へ一気に店を広げるぞ！` : `${t}という報せが出ているが、ピンチこそ好機！安い土地を押さえて店舗数を稼ぐのだ！`;
-      if (h.id === 'unigusuku') return idx >= 0 ? `ハッ！${t}で島が賑わうなら最高だな！中部の要所に店を構え、通行料をガッポリ頂くとしよう！` : `ほう、${t}か。相場が荒れるときほど、10株集めて筆頭株主の通行料配当を握る者が最後に笑うぜ！`;
-      return idx >= 0 ? `ふふっ、${t}とは面白い風向きだ。この好況の波にイベント開催をぶつけて、一気の逆転劇を見せてやろう！` : `${t}の報せか…だが風は必ず変わる。今は現金を蓄え、逆転の瞬間にすべてを懸けるぞ！`;
+      const n = news[idxInOrder % news.length];
+      const sc = Number(n.forecast_index) || 0;
+      const pool = sc >= 0 ? (h.plus_lines || h.default_lines) : (h.minus_lines || h.default_lines);
+      const raw = pool[Math.floor(Math.random() * pool.length)] || '';
+      return raw.replace(/\{title\}/g, `『${n.title}』`);
     }
-    return [
-      '首里城を通るたびにもらえる300Gは大きな資金源だ。開発コストの安さを活かして堅実に資産を伸ばそう！',
-      '沖縄全土に店を並べるならスピードが命！同じ地域に店舗を揃えて地域シナジーのボーナスを狙うぞ！',
-      'ライバルの独走にはヤシガニの襲撃が待っているぜ！俺は通行料と株配当で真っ向からねじ伏せるのみ！',
-      '旧暦の祈りの日には7人の祖霊が力を貸してくれる。当番日の術を使いこなせば劣勢もひっくり返せるさ！'
-    ][i];
+    const dPool = h.default_lines || ['沖縄一の資産家を目指そう！'];
+    return dPool[Math.floor(Math.random() * dPool.length)];
   }
   function beep() {
     try {
@@ -2991,12 +2990,13 @@ document.addEventListener('click', (e) => {
   }
   let cur = 0, tTimer = null, aTimer = null;
   const btnsWrap = document.getElementById('obi-sp-btns');
-  HEROES.forEach((h, i) => {
+  IDS.forEach((id, i) => {
+    const h = getHero(id);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'obi-sp-btn' + (i === 0 ? ' active' : '');
     const ic = document.createElement('img');
-    ic.src = h.img; ic.alt = h.name;
+    ic.src = IMGS[id]; ic.alt = h.name;
     ic.style.cssText = 'width:24px;height:24px;border-radius:50%;object-fit:cover;';
     const sp = document.createElement('span');
     sp.textContent = h.name;
@@ -3005,18 +3005,18 @@ document.addEventListener('click', (e) => {
     btnsWrap.appendChild(b);
   });
   function show(idx, manual) {
-    cur = idx % HEROES.length;
-    const h = HEROES[cur];
+    cur = idx % IDS.length;
+    const id = IDS[cur], h = getHero(id);
     const img = document.getElementById('obi-sp-img');
-    img.src = h.img; img.style.borderColor = h.color;
+    img.src = IMGS[id]; img.style.borderColor = h.color || '#facc15';
     img.classList.remove('pop'); void img.offsetWidth; img.classList.add('pop');
     document.getElementById('obi-sp-name').textContent = h.name;
-    document.getElementById('obi-sp-name').style.color = h.color;
-    document.getElementById('obi-sp-role').textContent = h.role;
-    document.getElementById('obi-sp-hint').textContent = h.hint;
+    document.getElementById('obi-sp-name').style.color = h.color || '#fde047';
+    document.getElementById('obi-sp-role').textContent = h.role || '';
+    document.getElementById('obi-sp-hint').textContent = h.hint || '';
     Array.from(btnsWrap.children).forEach((b, i) => b.classList.toggle('active', i === cur));
     if (tTimer) clearInterval(tTimer);
-    const full = getLine(cur), txt = document.getElementById('obi-sp-text');
+    const full = pickLine(id, cur), txt = document.getElementById('obi-sp-text');
     txt.textContent = '';
     let p = 0;
     tTimer = setInterval(() => {
