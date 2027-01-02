@@ -22,5 +22,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
-          git add .
+           git add okinawa_real_link.json forecast_dict.json
+
           git diff --quiet && git diff --staged --quiet || (git commit -m "自動収集: 沖縄ニュースを更新" && git push)
